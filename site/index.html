@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrdon — документация языка</title>
+<meta name="description" content="Справочник по языку Hyrdon: синтаксис, 248 функций стандартной библиотеки, русские имена, скачивание и запуск интерпретаторов на Python и Rust.">
+<style>
+  :root {
+    --ink: #14161a;
+    --muted: #5c6270;
+    --rule: #dcdcd6;
+    --paper: #fbfbf8;
+    --code-bg: #f2f2ec;
+    --accent: #1f4f8f;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.65 var(--sans);
+  }
+
+  a { color: var(--accent); }
+  a:hover { text-decoration: none; }
+
+  .top { border-bottom: 1px solid var(--rule); background: #fff; }
+  .top .inner {
+    max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--mono); font-size: 15px; letter-spacing: .08em;
+    text-transform: uppercase; font-weight: 700;
+  }
+  .brand small {
+    font-family: var(--sans); font-size: 12px; letter-spacing: 0;
+    text-transform: none; color: var(--muted); font-weight: 400; margin-left: 8px;
+  }
+  .top nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+  .top nav a { color: var(--muted); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  .layout {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px;
+  }
+
+  .side {
+    padding: 32px 0 64px; font-size: 14px;
+    position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto;
+  }
+  .side h2 {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 10px;
+  }
+  .side ol { list-style: none; margin: 0 0 26px; padding: 0; }
+  .side li { margin: 0 0 6px; }
+  .side a { color: var(--ink); text-decoration: none; }
+  .side a:hover { color: var(--accent); text-decoration: underline; }
+
+  main { padding: 32px 0 80px; min-width: 0; }
+
+  h1 {
+    font-family: var(--serif); font-weight: 600; letter-spacing: -.01em;
+    font-size: 40px; line-height: 1.15; margin: 0 0 10px;
+  }
+  .lede { font-size: 18px; color: #2c313b; margin: 0 0 28px; max-width: 60ch; }
+
+  section { padding: 26px 0; border-top: 1px solid var(--rule); }
+  section:first-of-type { border-top: none; padding-top: 8px; }
+
+  h2 {
+    font-family: var(--serif); font-size: 26px; font-weight: 600;
+    margin: 0 0 12px; letter-spacing: -.01em;
+  }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+
+  p { max-width: 68ch; }
+  p, li { color: #22262e; }
+
+  code {
+    font-family: var(--mono); font-size: .92em;
+    background: var(--code-bg); padding: 1px 5px; border-radius: 3px;
+  }
+
+  pre {
+    background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: 14px 16px; overflow-x: auto; margin: 0 0 0;
+    font-family: var(--mono); font-size: 13px; line-height: 1.6; color: #1b1f26;
+  }
+  pre code { background: none; padding: 0; }
+  .kw { color: #8a2f5f; }
+  .st { color: #2c6e49; }
+  .cm { color: #7a8090; font-style: italic; }
+  .num { color: #1f4f8f; }
+
+  .out {
+    border: 1px solid var(--rule); border-top: none; background: #fff;
+    padding: 12px 16px; font-family: var(--mono); font-size: 12.5px;
+    color: #333a45; white-space: pre-wrap; border-radius: 0 0 4px 4px;
+  }
+  .out span.label {
+    display: block; font-family: var(--sans); font-size: 11px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  td code { background: none; padding: 0; }
+  .tbl { overflow-x: auto; max-width: 100%; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  .btn {
+    display: inline-block; border: 1px solid #b7b7ae; border-radius: 4px;
+    padding: 8px 14px; font-size: 14px; color: var(--ink); background: #fff;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #173e70; color: #fff; }
+
+  .cmd {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--rule); border-radius: 4px; background: #fff;
+    padding: 8px 10px; margin-bottom: 8px; max-width: 100%; min-width: 0;
+  }
+  .cmd code { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; padding: 0; }
+  .cmd button {
+    font: 12px var(--sans); color: var(--muted); background: #f7f7f3;
+    border: 1px solid var(--rule); border-radius: 3px; padding: 4px 8px; cursor: pointer;
+  }
+  .cmd button:hover { color: var(--ink); }
+
+  .note {
+    border-left: 3px solid var(--rule); padding: 2px 0 2px 14px;
+    color: #3b414d; margin: 16px 0; max-width: 68ch;
+  }
+
+  .lib-controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+  input[type="search"], select {
+    font: 14px var(--sans); padding: 7px 10px; border: 1px solid var(--rule);
+    border-radius: 4px; background: #fff; color: var(--ink);
+  }
+  input[type="search"] { flex: 1 1 240px; min-width: 0; }
+  .lib { border-top: 1px solid var(--rule); }
+  .lib-row {
+    display: grid; grid-template-columns: 210px 1fr 120px; gap: 16px;
+    padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 14px;
+  }
+  .lib-row code { background: none; padding: 0; }
+  .lib-row .ru { color: var(--muted); }
+  .lib-row .cat { color: var(--muted); font-size: 12px; text-align: right; }
+  .lib-empty { padding: 14px 0; color: var(--muted); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .tab {
+    font: 13px var(--sans); padding: 5px 10px; border: 1px solid var(--rule);
+    background: #fff; border-radius: 4px; cursor: pointer; color: var(--muted);
+  }
+  .tab[aria-selected="true"] { color: var(--ink); border-color: #b7b7ae; background: #f3f3ee; }
+
+  footer {
+    border-top: 1px solid var(--rule); margin-top: 40px; padding: 20px 0 60px;
+    font-size: 13px; color: var(--muted);
+  }
+  footer .inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between;
+  }
+
+  @media (max-width: 920px) {
+    .top nav { display: none; }
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .side { position: static; max-height: none; padding: 20px 0 0; }
+    .lib-row { grid-template-columns: 1fr; gap: 2px; }
+    .lib-row .cat { text-align: left; }
+    h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="inner">
+    <div class="brand">Hyrdon <small>документация, версия 1.0</small></div>
+    <nav>
+      <a href="#start">Скачать</a>
+      <a href="#syntax">Синтаксис</a>
+      <a href="#stdlib">Библиотека</a>
+      <a href="#russian">Русские имена</a>
+      <a href="#limits">Ограничения</a>
+      <a href="https://github.com/radaevm7007-creator/hyrdon" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="side">
+    <h2>Разделы</h2>
+    <ol>
+      <li><a href="#intro">Введение</a></li>
+      <li><a href="#start">Скачать и запустить</a></li>
+      <li><a href="#syntax">Синтаксис</a></li>
+      <li><a href="#example">Пример и вывод</a></li>
+      <li><a href="#russian">Русский синтаксис</a></li>
+      <li><a href="#stdlib">Стандартная библиотека</a></li>
+      <li><a href="#speed">Скорость</a></li>
+      <li><a href="#limits">Ограничения</a></li>
+    </ol>
+    <h2>Ссылки</h2>
+    <ol>
+      <li><a href="https://github.com/radaevm7007-creator/hyrdon" target="_blank" rel="noopener">Репозиторий</a></li>
+      <li><a href="https://github.com/radaevm7007-creator/hyrdon/archive/refs/heads/main.zip">Скачать ZIP</a></li>
+      <li><a href="https://github.com/radaevm7007-creator/hyrdon/blob/main/README.md" target="_blank" rel="noopener">README</a></li>
+      <li><a href="https://github.com/radaevm7007-creator/hyrdon/tree/main/examples" target="_blank" rel="noopener">examples/</a></li>
+    </ol>
+  </aside>
+
+  <main>
+
+    <section id="intro">
+      <h1>Язык Hyrdon</h1>
+      <p class="lede">
+        Динамический язык с синтаксисом в духе C и JavaScript: переменные, функции,
+        замыкания, исключения, списки и словари. Стандартная библиотека — 248 функций,
+        от строк и статистики до файлов, JSON и регулярных выражений.
+      </p>
+
+      <p>
+        Есть две реализации одного языка: интерпретатор на Python (<code>hyrdon/</code>)
+        и порт на Rust (<code>rust/hyrdon-rs/</code>). Обе дают одинаковый вывод на всех
+        примерах — это проверяется скриптом <code>rust/check_parity.py</code>.
+      </p>
+
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/radaevm7007-creator/hyrdon/archive/refs/heads/main.zip">Скачать язык (ZIP)</a>
+        <a class="btn" href="https://github.com/radaevm7007-creator/hyrdon" target="_blank" rel="noopener">Открыть на GitHub</a>
+      </div>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Что</th><th>Где</th><th>Состояние</th></tr></thead>
+          <tbody>
+            <tr><td>Интерпретатор на Python</td><td><code>hyrdon/</code></td><td>работает, 105 тестов</td></tr>
+            <tr><td>Интерпретатор на Rust</td><td><code>rust/hyrdon-rs/</code></td><td>работает, та же библиотека</td></tr>
+            <tr><td>Конструктор страниц</td><td><code>puzzle/</code></td><td>отдельное приложение на tkinter</td></tr>
+            <tr><td>Примеры</td><td><code>examples/*.hyd</code></td><td>9 программ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="start">
+      <h2>Скачать и запустить</h2>
+      <p>
+        Архив с GitHub — вся версия из ветки <code>main</code>: интерпретаторы, примеры,
+        тесты и документация. Нужен Python 3.10 или новее, внешних зависимостей нет.
+      </p>
+
+      <div class="cmd"><code>git clone https://github.com/radaevm7007-creator/hyrdon.git</code><button data-copy>копировать</button></div>
+      <div class="cmd"><code>python run.py examples/showcase.hyd</code><button data-copy>копировать</button></div>
+      <div class="cmd"><code>python run.py</code><button data-copy>копировать</button></div>
+      <div class="cmd"><code>python run.py --builtins</code><button data-copy>копировать</button></div>
+      <div class="cmd"><code>python -m unittest discover -s tests</code><button data-copy>копировать</button></div>
+
+      <h3>Rust-версия</h3>
+      <div class="cmd"><code>cd rust\hyrdon-rs</code><button data-copy>копировать</button></div>
+      <div class="cmd"><code>cargo build --release</code><button data-copy>копировать</button></div>
+      <div class="cmd"><code>target\release\hyrdon.exe examples\showcase.hyd</code><button data-copy>копировать</button></div>
+
+      <p class="note">
+        Без аргументов обе версии открывают REPL. В Rust-версии пустая строка завершает сеанс.
+        Готовых сборок пока нет — Rust-версия собирается из исходников одной командой.
+      </p>
+    </section>
+
+    <section id="syntax">
+      <h2>Синтаксис</h2>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Конструкция</th><th>Запись</th></tr></thead>
+          <tbody>
+            <tr><td>Переменная</td><td><code>let x = 1</code>, <code>const n = 10</code></td></tr>
+            <tr><td>Функция</td><td><code>fn add(a, b) { return a + b }</code>, значения по умолчанию: <code>fn f(a, b = 2)</code></td></tr>
+            <tr><td>Лямбда</td><td><code>fn(x) { return x * 2 }</code></td></tr>
+            <tr><td>Ветвление</td><td><code>if</code> / <code>elif</code> / <code>else</code></td></tr>
+            <tr><td>Циклы</td><td><code>for x in list</code>, <code>while cond</code></td></tr>
+            <tr><td>Исключения</td><td><code>try { } catch e { } finally { }</code>, <code>throw "текст"</code></td></tr>
+            <tr><td>Список и словарь</td><td><code>[1, 2, 3]</code>, <code>{"ключ": "значение"}</code></td></tr>
+            <tr><td>Операторы</td><td><code>+ - * / // % ** == != &lt; &lt;= and or not</code></td></tr>
+            <tr><td>Комментарий</td><td><code># до конца строки</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="example">
+      <h2>Пример и вывод</h2>
+      <p>Код из репозитория и настоящий вывод интерпретатора.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-lang="en">examples/showcase.hyd</button>
+        <button class="tab" role="tab" aria-selected="false" data-lang="ru">examples/russian.hyd</button>
+      </div>
+
+      <pre><code id="code-body"></code></pre>
+      <div class="out"><span class="label">вывод</span><span id="code-output"></span></div>
+    </section>
+
+    <section id="russian">
+      <h2>Русский синтаксис</h2>
+      <p>
+        Ключевые слова продублированы по-русски, имена функций — тоже. Смешивать можно:
+        английские варианты никуда не делись.
+      </p>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Английский</th><th>Русский</th><th>Английский</th><th>Русский</th></tr></thead>
+          <tbody>
+            <tr><td><code>fn</code></td><td><code>функция</code></td><td><code>if / else</code></td><td><code>если / иначе</code></td></tr>
+            <tr><td><code>let</code></td><td><code>пусть</code></td><td><code>while</code></td><td><code>пока</code></td></tr>
+            <tr><td><code>const</code></td><td><code>константа</code></td><td><code>for</code></td><td><code>для</code></td></tr>
+            <tr><td><code>return</code></td><td><code>вернуть</code></td><td><code>in</code></td><td><code>в</code></td></tr>
+            <tr><td><code>true / false</code></td><td><code>истина / ложь</code></td><td><code>null</code></td><td><code>ничего</code></td></tr>
+            <tr><td><code>and / or / not</code></td><td><code>и / или / не</code></td><td><code>try / catch</code></td><td><code>попробовать / поймать</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Имена функций: <code>печать</code>, <code>длина</code>, <code>строка</code>,
+        <code>сумма</code>, <code>среднее</code>, <code>сортировать</code>,
+        <code>json_строка</code>, <code>регулярка_все</code>, <code>метка_времени</code>.
+        Полный список — в таблице ниже и в файле <code>hyrdon/ru_names.py</code>.
+      </p>
+    </section>
+
+    <section id="stdlib">
+      <h2>Стандартная библиотека</h2>
+      <p><span id="lib-count"></span> имён. Поиск идёт по английскому имени, русскому имени, сигнатуре и описанию.</p>
+
+      <div class="lib-controls">
+        <input type="search" id="lib-search" placeholder="поиск: map, json, файлы, медиана" aria-label="Поиск по функциям">
+        <select id="lib-filter" aria-label="Категория">
+          <option value="">все категории</option>
+        </select>
+      </div>
+
+      <div class="lib" id="lib-list" aria-live="polite"></div>
+    </section>
+
+    <section id="speed">
+      <h2>Скорость</h2>
+      <p>
+        Один и тот же сценарий на обеих реализациях: рекурсия <code>fib(21)</code>,
+        цикл на 300 000 сложений, склейка строк, список на 30 000 элементов,
+        словарь на 15 000 ключей и 80 000 вызовов функции.
+      </p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Реализация</th><th>Время</th><th>Примечание</th></tr></thead>
+          <tbody>
+            <tr><td>Python 3.14</td><td><code>0.90 с</code></td><td>AST компилируется в замыкания при запуске</td></tr>
+            <tr><td>Rust, release</td><td><code>0.27 с</code></td><td>обход дерева, без байткода</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Замер сделан локально на одной машине, лучший из трёх запусков. Это не универсальный
+        бенчмарк: на других программах соотношение может отличаться.
+      </p>
+    </section>
+
+    <section id="limits">
+      <h2>Ограничения</h2>
+      <p>Чтобы не было сюрпризов, вот что язык пока не умеет:</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Чего нет</th><th>Следствие</th></tr></thead>
+          <tbody>
+            <tr><td>Модулей и импорта</td><td>программа — один файл <code>.hyd</code></td></tr>
+            <tr><td>Аннотаций типов</td><td>всё проверяется во время выполнения</td></tr>
+            <tr><td>Байткод-виртуальной машины</td><td>выполняется обход дерева разбора</td></tr>
+            <tr><td>Сети и запуска процессов</td><td>нет HTTP, TCP и <code>exec</code></td></tr>
+            <tr><td>Форматтера и линтера</td><td>стиль кода держится вручную</td></tr>
+            <tr><td>Пакетного менеджера</td><td>зависимостей нет вообще</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Нет интерполяции в строках — вместо неё <code>print("итог:", total)</code>.
+        Файлы и JSON есть, конвертации CSV/TOML нет.
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="inner">
+    <span>Hyrdon 1.0 · Python и Rust</span>
+    <span>248 функций · 9 примеров · 105 тестов</span>
+    <span>
+      <a href="https://github.com/radaevm7007-creator/hyrdon" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://github.com/radaevm7007-creator/hyrdon/archive/refs/heads/main.zip">скачать ZIP</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+const DATA = [{"n": "abs", "c": "математика", "s": "abs(x)", "d": "Модуль числа.", "r": "модуль"}, {"n": "acos", "c": "математика", "s": "acos(x)", "d": "Арккосинус.", "r": "арккосинус"}, {"n": "all", "c": "списки", "s": "all(values, predicate=null)", "d": "Все ли элементы подходят.", "r": "все"}, {"n": "any", "c": "списки", "s": "any(values, predicate=null)", "d": "Есть ли хотя бы один подходящий элемент.", "r": "любой"}, {"n": "append", "c": "списки", "s": "push(list, ...)", "d": "Добавляет элементы в конец списка.", "r": "добавить"}, {"n": "append_file", "c": "файлы", "s": "append_file(path, content)", "d": "Дописывает текст в конец файла.", "r": "дописать_файл"}, {"n": "apply", "c": "функции", "s": "apply(fn, arguments)", "d": "Вызывает функцию со списком аргументов.", "r": "применить"}, {"n": "asin", "c": "математика", "s": "asin(x)", "d": "Арксинус.", "r": "арксинус"}, {"n": "assert", "c": "типы", "s": "assert(condition, message=null)", "d": "Ошибка, если условие ложно.", "r": "проверить"}, {"n": "assert_eq", "c": "типы", "s": "assert_eq(a, b, message=null)", "d": "Проверяет равенство значений.", "r": "проверить_равно"}, {"n": "atan", "c": "математика", "s": "atan(x)", "d": "Арктангенс.", "r": "арктангенс"}, {"n": "atan2", "c": "математика", "s": "atan2(y, x)", "d": "Арктангенс отношения y/x.", "r": "арктангенс2"}, {"n": "average", "c": "статистика", "s": "mean(values)", "d": "Среднее арифметическое.", "r": "среднее"}, {"n": "avg", "c": "статистика", "s": "mean(values)", "d": "Среднее арифметическое.", "r": "среднее"}, {"n": "base64_decode", "c": "кодирование", "s": "base64_decode(text)", "d": "Раскодирует строку из base64.", "r": "base64_раскодировать"}, {"n": "base64_encode", "c": "кодирование", "s": "base64_encode(text)", "d": "Кодирует строку в base64.", "r": "base64_закодировать"}, {"n": "basename", "c": "файлы", "s": "basename(path)", "d": "Имя файла без папки.", "r": "имя_файла"}, {"n": "between", "c": "статистика", "s": "between(x, low, high)", "d": "Лежит ли x в диапазоне [low, high].", "r": "между"}, {"n": "bin", "c": "кодирование", "s": "bin(number)", "d": "Двоичная запись числа.", "r": "двоичное"}, {"n": "camel_case", "c": "строки", "s": "camel_case(s)", "d": "Превращает текст в camelCase.", "r": "верблюжий_регистр"}, {"n": "capitalize", "c": "строки", "s": "capitalize(s)", "d": "Первый символ — заглавный.", "r": "с_заглавной"}, {"n": "cbrt", "c": "математика", "s": "cbrt(x)", "d": "Кубический корень.", "r": "кубический_корень"}, {"n": "ceil", "c": "математика", "s": "ceil(x)", "d": "Округление вверх до целого.", "r": "вверх"}, {"n": "center", "c": "строки", "s": "center(s, width, char=' ')", "d": "Центрирует строку.", "r": "по_центру"}, {"n": "char_at", "c": "строки", "s": "char_at(s, index)", "d": "Символ по индексу.", "r": "символ"}, {"n": "choice", "c": "математика", "s": "choice(values)", "d": "Случайный элемент списка или строки.", "r": "случайный"}, {"n": "chr", "c": "строки", "s": "chr(code)", "d": "Символ по коду.", "r": "символ_кода"}, {"n": "chunk", "c": "списки", "s": "chunk(values, size)", "d": "Делит список на куски заданного размера.", "r": "кусками"}, {"n": "clamp", "c": "математика", "s": "clamp(x, low, high)", "d": "Ограничение значения диапазоном.", "r": "ограничить"}, {"n": "combinations", "c": "списки", "s": "combinations(values, k)", "d": "Все сочетания по k элементов.", "r": "сочетания"}, {"n": "compose", "c": "функции", "s": "compose(f, g, ...)", "d": "Композиция функций справа налево.", "r": "цепочка"}, {"n": "concat", "c": "списки", "s": "concat(...lists)", "d": "Склеивает списки в один.", "r": "склеить"}, {"n": "constant", "c": "функции", "s": "constant(x)", "d": "Функция, которая всегда возвращает x.", "r": "постоянная"}, {"n": "contains", "c": "строки", "s": "contains(container, value)", "d": "Проверяет наличие элемента.", "r": "содержит"}, {"n": "copy", "c": "списки", "s": "copy(value)", "d": "Поверхностная копия списка или словаря.", "r": "копия"}, {"n": "cos", "c": "математика", "s": "cos(x)", "d": "Косинус (радианы).", "r": "косинус"}, {"n": "cosh", "c": "математика", "s": "cosh(x)", "d": "Гиперболический косинус.", "r": "косинус_гиперб"}, {"n": "count", "c": "строки", "s": "count(container, value)", "d": "Сколько раз значение встречается.", "r": "количество"}, {"n": "count_if", "c": "списки", "s": "count_if(values, predicate)", "d": "Сколько элементов подходят под условие.", "r": "количество_если"}, {"n": "crc32", "c": "кодирование", "s": "crc32(text)", "d": "Контрольная сумма CRC32.", "r": "crc32"}, {"n": "date_str", "c": "время", "s": "date_str()", "d": "Текущая дата в формате ГГГГ-ММ-ДД.", "r": "дата_стр"}, {"n": "datetime_str", "c": "время", "s": "datetime_str()", "d": "Текущие дата и время.", "r": "дата_время_стр"}, {"n": "degrees", "c": "математика", "s": "degrees(radians)", "d": "Радианы в градусы.", "r": "градусы"}, {"n": "delete", "c": "словари", "s": "delete(dict, key)", "d": "Удаляет ключ, возвращает true/false.", "r": "удалить"}, {"n": "difference", "c": "списки", "s": "difference(a, b)", "d": "Элементы a, которых нет в b.", "r": "разница"}, {"n": "dirname", "c": "файлы", "s": "dirname(path)", "d": "Папка, в которой лежит файл.", "r": "папка"}, {"n": "divisible_by", "c": "статистика", "s": "divisible_by(a, b)", "d": "Делится ли a на b без остатка.", "r": "делится_на"}, {"n": "divmod", "c": "математика", "s": "divmod(a, b)", "d": "Частное и остаток списком [q, r].", "r": "частное_остаток"}, {"n": "drop", "c": "списки", "s": "drop(values, n)", "d": "Все элементы, кроме первых n.", "r": "отбросить"}, {"n": "ends_with", "c": "строки", "s": "ends_with(s, suffix)", "d": "Заканчивается ли строка на suffix.", "r": "кончается_на"}, {"n": "enumerate", "c": "списки", "s": "enumerate(values, start=0)", "d": "Пары [индекс, значение].", "r": "нумеровать"}, {"n": "escape", "c": "строки", "s": "escape(s)", "d": "Экранирует спецсимволы строки.", "r": "экранировать"}, {"n": "exit", "c": "служебные", "s": "exit(code=0)", "d": "Завершает программу.", "r": "выход"}, {"n": "exp", "c": "математика", "s": "exp(x)", "d": "Экспонента.", "r": "экспонента"}, {"n": "factorial", "c": "математика", "s": "factorial(n)", "d": "Факториал.", "r": "факториал"}, {"n": "file_exists", "c": "файлы", "s": "file_exists(path)", "d": "Существует ли файл или папка.", "r": "файл_есть"}, {"n": "file_ext", "c": "файлы", "s": "file_ext(path)", "d": "Расширение файла.", "r": "расширение"}, {"n": "fill", "c": "списки", "s": "fill(n, value)", "d": "Список из n одинаковых значений.", "r": "заполнить"}, {"n": "filter", "c": "списки", "s": "filter(values, predicate)", "d": "Оставляет элементы, для которых предикат истинен.", "r": "отфильтровать"}, {"n": "filter_dict", "c": "словари", "s": "filter_dict(dict, fn)", "d": "Оставляет пары, где fn(key, value) истинна.", "r": "отфильтровать_словарь"}, {"n": "find", "c": "строки", "s": "find(s, sub, start=0)", "d": "Позиция подстроки или -1.", "r": "найти"}, {"n": "find_first", "c": "списки", "s": "find_first(values, predicate)", "d": "Первый подходящий элемент или null.", "r": "найти_первый"}, {"n": "find_index", "c": "списки", "s": "find_index(values, predicate)", "d": "Индекс первого подходящего элемента или -1.", "r": "найти_индекс"}, {"n": "find_where", "c": "списки", "s": "find_first(values, predicate)", "d": "Первый подходящий элемент или null.", "r": "найти_первый"}, {"n": "flat", "c": "списки", "s": "flatten(values, depth=1)", "d": "Разворачивает вложенные списки.", "r": "развернуть"}, {"n": "flat_map", "c": "списки", "s": "flat_map(values, fn)", "d": "map с последующим разворотом на один уровень.", "r": "развернуть_по"}, {"n": "flatten", "c": "списки", "s": "flatten(values, depth=1)", "d": "Разворачивает вложенные списки.", "r": "развернуть"}, {"n": "floor", "c": "математика", "s": "floor(x)", "d": "Округление вниз до целого.", "r": "вниз"}, {"n": "fmt", "c": "строки", "s": "fmt(template, ...)", "d": "Подставляет аргументы вместо {}.", "r": "шаблон"}, {"n": "fold", "c": "списки", "s": "reduce(values, fn, initial=null)", "d": "Свёртка списка слева направо.", "r": "свернуть"}, {"n": "for_each", "c": "списки", "s": "for_each(values, fn)", "d": "Вызывает функцию для каждого элемента.", "r": "для_каждого"}, {"n": "format", "c": "строки", "s": "fmt(template, ...)", "d": "Подставляет аргументы вместо {}.", "r": "шаблон"}, {"n": "format_number", "c": "служебные", "s": "format_number(x, decimals=2, sep=' ')", "d": "Форматирует число с разделителями разрядов.", "r": "формат_числа"}, {"n": "format_time", "c": "время", "s": "format_time(timestamp, format='%Y-%m-%d %H:%M:%S')", "d": "Форматирует метку времени.", "r": "формат_времени"}, {"n": "from_entries", "c": "словари", "s": "from_entries(pairs)", "d": "Строит словарь из пар [ключ, значение].", "r": "из_пар"}, {"n": "from_json", "c": "json", "s": "json_parse(text)", "d": "Разбирает JSON в значения Hyrdon.", "r": "из_json"}, {"n": "gauss", "c": "математика", "s": "gauss(mu=0, sigma=1)", "d": "Случайное число из нормального распределения.", "r": "гаусс"}, {"n": "gcd", "c": "математика", "s": "gcd(a, b)", "d": "Наибольший общий делитель.", "r": "нод"}, {"n": "get", "c": "словари", "s": "get(dict, key, default=null)", "d": "Значение по ключу или default.", "r": "взять"}, {"n": "group_by", "c": "списки", "s": "group_by(values, key_fn)", "d": "Группирует элементы по ключу.", "r": "сгруппировать"}, {"n": "has_key", "c": "словари", "s": "has_key(dict, key)", "d": "Есть ли ключ в словаре.", "r": "есть_ключ"}, {"n": "head", "c": "списки", "s": "head(values)", "d": "Первый элемент.", "r": "начало"}, {"n": "help", "c": "служебные", "s": "help(name=null)", "d": "Справка по встроенной функции.", "r": "справка"}, {"n": "hex", "c": "кодирование", "s": "hex(number)", "d": "Шестнадцатеричная запись числа.", "r": "шестнадцатеричное"}, {"n": "hex_decode", "c": "кодирование", "s": "hex_decode(text)", "d": "Раскодирует hex в строку.", "r": "hex_раскодировать"}, {"n": "hex_encode", "c": "кодирование", "s": "hex_encode(value)", "d": "Переводит строку или число в hex.", "r": "hex_закодировать"}, {"n": "hypot", "c": "математика", "s": "hypot(a, b)", "d": "Длина гипотенузы.", "r": "гипотенуза"}, {"n": "identity", "c": "функции", "s": "identity(x)", "d": "Возвращает аргумент без изменений.", "r": "то_же"}, {"n": "index_of", "c": "списки", "s": "index_of(seq, value)", "d": "Индекс первого вхождения или -1.", "r": "индекс"}, {"n": "init", "c": "списки", "s": "init(values)", "d": "Все элементы, кроме последнего.", "r": "без_последнего"}, {"n": "insert", "c": "списки", "s": "insert(list, index, value)", "d": "Вставляет элемент по индексу.", "r": "вставить"}, {"n": "intersection", "c": "списки", "s": "intersection(a, b)", "d": "Общие элементы двух списков.", "r": "пересечение"}, {"n": "invert", "c": "словари", "s": "invert(dict)", "d": "Меняет местами ключи и значения.", "r": "обратить"}, {"n": "iota", "c": "списки", "s": "iota(n, start=0, step=1)", "d": "Список из n чисел с шагом.", "r": "иота"}, {"n": "is_alnum", "c": "строки", "s": "is_alnum(s)", "d": "Состоит ли строка из букв и цифр.", "r": "буквы_цифры"}, {"n": "is_alpha", "c": "строки", "s": "is_alpha(s)", "d": "Состоит ли строка из букв.", "r": "буквы"}, {"n": "is_bool", "c": "типы", "s": "is_bool(value)", "d": "Проверка на логическое значение.", "r": "это_логическое"}, {"n": "is_dict", "c": "типы", "s": "is_dict(value)", "d": "Проверка на словарь.", "r": "это_словарь"}, {"n": "is_digit", "c": "строки", "s": "is_digit(s)", "d": "Состоит ли строка из цифр.", "r": "цифры"}, {"n": "is_empty", "c": "статистика", "s": "is_empty(value)", "d": "Пустая ли строка, список или словарь.", "r": "пусто"}, {"n": "is_float", "c": "типы", "s": "is_float(value)", "d": "Проверка на дробное число.", "r": "это_дробное"}, {"n": "is_function", "c": "типы", "s": "is_function(value)", "d": "Проверка на функцию.", "r": "это_функция"}, {"n": "is_int", "c": "типы", "s": "is_int(value)", "d": "Проверка на целое число.", "r": "это_целое"}, {"n": "is_list", "c": "типы", "s": "is_list(value)", "d": "Проверка на список.", "r": "это_список"}, {"n": "is_lower", "c": "строки", "s": "is_lower(s)", "d": "Все буквы в нижнем регистре.", "r": "строчные_все"}, {"n": "is_null", "c": "типы", "s": "is_null(value)", "d": "Проверка на null.", "r": "это_ничего"}, {"n": "is_number", "c": "типы", "s": "is_number(value)", "d": "Проверка на число.", "r": "это_число"}, {"n": "is_prime", "c": "математика", "s": "is_prime(n)", "d": "Проверка числа на простоту.", "r": "простое"}, {"n": "is_space", "c": "строки", "s": "is_space(s)", "d": "Состоит ли строка из пробельных символов.", "r": "пробелы"}, {"n": "is_str", "c": "типы", "s": "is_str(value)", "d": "Проверка на строку.", "r": "это_строка"}, {"n": "is_upper", "c": "строки", "s": "is_upper(s)", "d": "Все буквы в верхнем регистре.", "r": "заглавные_все"}, {"n": "isinf", "c": "математика", "s": "isinf(x)", "d": "Является ли значение бесконечностью.", "r": "бесконечность"}, {"n": "isnan", "c": "математика", "s": "isnan(x)", "d": "Является ли значение NaN.", "r": "не_число"}, {"n": "items", "c": "словари", "s": "items(dict)", "d": "Пары [ключ, значение].", "r": "пары"}, {"n": "iterate", "c": "функции", "s": "iterate(fn, start, n)", "d": "n раз применяет fn к значению.", "r": "повторять"}, {"n": "join", "c": "строки", "s": "join(values, sep='')", "d": "Склеивает элементы списка в строку.", "r": "соединить"}, {"n": "json_parse", "c": "json", "s": "json_parse(text)", "d": "Разбирает JSON в значения Hyrdon.", "r": "json_разобрать"}, {"n": "json_stringify", "c": "json", "s": "json_stringify(value, indent=0)", "d": "Сериализует значение в JSON.", "r": "json_строка"}, {"n": "kebab_case", "c": "строки", "s": "kebab_case(s)", "d": "Превращает текст в kebab-case.", "r": "регистр_через_дефис"}, {"n": "keys", "c": "словари", "s": "keys(dict)", "d": "Список ключей словаря.", "r": "ключи"}, {"n": "last", "c": "списки", "s": "last(values)", "d": "Последний элемент.", "r": "последний"}, {"n": "lcm", "c": "математика", "s": "lcm(a, b)", "d": "Наименьшее общее кратное.", "r": "нок"}, {"n": "len", "c": "строки", "s": "len(value)", "d": "Длина строки, списка или словаря.", "r": "длина"}, {"n": "lerp", "c": "математика", "s": "lerp(a, b, t)", "d": "Линейная интерполяция между a и b.", "r": "смешать"}, {"n": "lines", "c": "строки", "s": "split_lines(s)", "d": "Разбивает текст на строки.", "r": "строки"}, {"n": "list_dir", "c": "файлы", "s": "list_dir(path='.')", "d": "Список файлов в папке.", "r": "список_папки"}, {"n": "log", "c": "математика", "s": "log(x, base=e)", "d": "Логарифм.", "r": "логарифм"}, {"n": "log10", "c": "математика", "s": "log10(x)", "d": "Десятичный логарифм.", "r": "логарифм10"}, {"n": "log2", "c": "математика", "s": "log2(x)", "d": "Логарифм по основанию 2.", "r": "логарифм2"}, {"n": "lower", "c": "строки", "s": "lower(s)", "d": "Нижний регистр.", "r": "строчные"}, {"n": "lstrip", "c": "строки", "s": "lstrip(s, chars=null)", "d": "Убирает пробелы слева.", "r": "обрезать_слева"}, {"n": "map", "c": "списки", "s": "map(values, fn)", "d": "Применяет функцию к каждому элементу.", "r": "отобразить"}, {"n": "map_keys", "c": "словари", "s": "map_keys(dict, fn)", "d": "Применяет функцию к ключам.", "r": "отобразить_ключи"}, {"n": "map_values", "c": "словари", "s": "map_values(dict, fn)", "d": "Применяет функцию к значениям.", "r": "отобразить_значения"}, {"n": "max", "c": "математика", "s": "max(values) | max(a, b, ...)", "d": "Максимальное значение.", "r": "максимум"}, {"n": "max_by", "c": "списки", "s": "max_by(values, key_fn)", "d": "Элемент с максимальным ключом.", "r": "максимум_по"}, {"n": "md5", "c": "кодирование", "s": "md5(text)", "d": "MD5-хеш строки в hex.", "r": "md5"}, {"n": "mean", "c": "статистика", "s": "mean(values)", "d": "Среднее арифметическое.", "r": "среднее"}, {"n": "median", "c": "статистика", "s": "median(values)", "d": "Медиана.", "r": "медиана"}, {"n": "memoize", "c": "функции", "s": "memoize(fn)", "d": "Кэширует результаты функции по аргументам.", "r": "запомнить"}, {"n": "merge", "c": "словари", "s": "merge(a, b)", "d": "Новый словарь из двух; значения из b важнее.", "r": "слить"}, {"n": "min", "c": "математика", "s": "min(values) | min(a, b, ...)", "d": "Минимальное значение.", "r": "минимум"}, {"n": "min_by", "c": "списки", "s": "min_by(values, key_fn)", "d": "Элемент с минимальным ключом.", "r": "минимум_по"}, {"n": "mod", "c": "математика", "s": "mod(a, b)", "d": "Остаток от деления.", "r": "остаток"}, {"n": "mode", "c": "статистика", "s": "mode(values)", "d": "Самое частое значение.", "r": "мода"}, {"n": "none", "c": "списки", "s": "none(values, predicate=null)", "d": "Ни один элемент не подходит.", "r": "ни_один"}, {"n": "now", "c": "время", "s": "now()", "d": "Текущее время в секундах эпохи.", "r": "сейчас"}, {"n": "now_ms", "c": "время", "s": "now_ms()", "d": "Текущее время в миллисекундах.", "r": "сейчас_мс"}, {"n": "oct", "c": "кодирование", "s": "oct(number)", "d": "Восьмеричная запись числа.", "r": "восьмеричное"}, {"n": "omit", "c": "словари", "s": "omit(dict, keys)", "d": "Убирает указанные ключи.", "r": "убрать_ключи"}, {"n": "ones", "c": "списки", "s": "ones(n)", "d": "Список из n единиц.", "r": "единицы"}, {"n": "ord", "c": "строки", "s": "ord(char)", "d": "Код символа.", "r": "код_символа"}, {"n": "pad_left", "c": "строки", "s": "pad_left(s, width, char=' ')", "d": "Дополняет строку слева.", "r": "дополнить_слева"}, {"n": "pad_right", "c": "строки", "s": "pad_right(s, width, char=' ')", "d": "Дополняет строку справа.", "r": "дополнить_справа"}, {"n": "parse_float", "c": "типы", "s": "parse_float(s)", "d": "Разбирает дробное число из строки.", "r": "разобрать_дробное"}, {"n": "parse_int", "c": "типы", "s": "parse_int(s, base=10)", "d": "Разбирает целое число из строки.", "r": "разобрать_целое"}, {"n": "partial", "c": "функции", "s": "partial(fn, ...args)", "d": "Фиксирует первые аргументы функции.", "r": "частично"}, {"n": "partition", "c": "списки", "s": "partition(values, predicate)", "d": "Делит на [подходящие, остальные].", "r": "разделить_на"}, {"n": "pascal_case", "c": "строки", "s": "pascal_case(s)", "d": "Превращает текст в PascalCase.", "r": "регистр_паскаль"}, {"n": "path_join", "c": "файлы", "s": "path_join(...parts)", "d": "Склеивает части пути.", "r": "путь"}, {"n": "percentile", "c": "статистика", "s": "percentile(values, p)", "d": "Перцентиль p от 0 до 100.", "r": "перцентиль"}, {"n": "permutations", "c": "списки", "s": "permutations(values)", "d": "Все перестановки элементов.", "r": "перестановки"}, {"n": "pick", "c": "словари", "s": "pick(dict, keys)", "d": "Оставляет только указанные ключи.", "r": "выбрать_ключи"}, {"n": "pipe", "c": "функции", "s": "pipe(f, g, ...)", "d": "Передаёт значение через цепочку функций слева направо.", "r": "конвейер"}, {"n": "pop", "c": "списки", "s": "pop(list, index=-1)", "d": "Удаляет и возвращает элемент.", "r": "убрать"}, {"n": "pow", "c": "математика", "s": "pow(base, exponent)", "d": "Возведение в степень.", "r": "степень"}, {"n": "print", "c": "файлы", "s": "print(...values)", "d": "Печатает значения через пробел.", "r": "печать"}, {"n": "print_table", "c": "файлы", "s": "print_table(rows)", "d": "Печатает таблицу из списка словарей.", "r": "таблица"}, {"n": "println", "c": "файлы", "s": "print(...values)", "d": "Печатает значения через пробел.", "r": "печать"}, {"n": "product", "c": "математика", "s": "product(values)", "d": "Произведение элементов списка.", "r": "произведение"}, {"n": "push", "c": "списки", "s": "push(list, ...)", "d": "Добавляет элементы в конец списка.", "r": "добавить"}, {"n": "radians", "c": "математика", "s": "radians(degrees)", "d": "Градусы в радианы.", "r": "радианы"}, {"n": "randint", "c": "математика", "s": "randint(a, b)", "d": "Случайное целое от a до b включительно.", "r": "случайное_целое"}, {"n": "random", "c": "математика", "s": "random()", "d": "Случайное число от 0 до 1.", "r": "случайное"}, {"n": "randrange", "c": "математика", "s": "randrange(stop) | randrange(start, stop, step=1)", "d": "Случайное целое из диапазона.", "r": "случайное_до"}, {"n": "range", "c": "списки", "s": "range(stop) | range(start, stop, step=1)", "d": "Список чисел.", "r": "диапазон"}, {"n": "re_find_all", "c": "regex", "s": "re_find_all(pattern, text)", "d": "Все совпадения с шаблоном.", "r": "регулярка_все"}, {"n": "re_match", "c": "regex", "s": "re_match(pattern, text)", "d": "Проверяет полное совпадение с шаблоном.", "r": "регулярка_совпало"}, {"n": "re_replace", "c": "regex", "s": "re_replace(pattern, replacement, text)", "d": "Заменяет совпадения по шаблону.", "r": "регулярка_заменить"}, {"n": "re_search", "c": "regex", "s": "re_search(pattern, text)", "d": "Ищет первое совпадение; словарь или null.", "r": "регулярка_поиск"}, {"n": "re_split", "c": "regex", "s": "re_split(pattern, text)", "d": "Разбивает строку по шаблону.", "r": "регулярка_разделить"}, {"n": "read_file", "c": "файлы", "s": "read_file(path)", "d": "Читает текстовый файл целиком.", "r": "прочитать_файл"}, {"n": "read_line", "c": "файлы", "s": "read_line(prompt='')", "d": "Читает строку из стандартного ввода.", "r": "прочитать_строку"}, {"n": "read_lines", "c": "файлы", "s": "read_lines(path)", "d": "Читает файл построчно в список.", "r": "прочитать_строки"}, {"n": "reduce", "c": "списки", "s": "reduce(values, fn, initial=null)", "d": "Свёртка списка слева направо.", "r": "свернуть"}, {"n": "remove", "c": "списки", "s": "remove(list, value)", "d": "Удаляет первое вхождение значения.", "r": "удалить_значение"}, {"n": "remove_at", "c": "списки", "s": "remove_at(list, index)", "d": "Удаляет элемент по индексу и возвращает его.", "r": "удалить_по"}, {"n": "repeat", "c": "строки", "s": "repeat(value, times)", "d": "Повторяет строку или список.", "r": "повторить"}, {"n": "replace", "c": "строки", "s": "replace(s, old, new, count=-1)", "d": "Заменяет подстроки.", "r": "заменить"}, {"n": "reverse", "c": "строки", "s": "reverse(value)", "d": "Обратный порядок строки или списка.", "r": "перевернуть"}, {"n": "rfind", "c": "строки", "s": "rfind(s, sub)", "d": "Последняя позиция подстроки или -1.", "r": "найти_справа"}, {"n": "rotate", "c": "списки", "s": "rotate(values, n)", "d": "Сдвигает список по кругу.", "r": "сдвинуть"}, {"n": "round", "c": "математика", "s": "round(x, digits=0)", "d": "Округление до digits знаков.", "r": "округлить"}, {"n": "rsplit", "c": "строки", "s": "rsplit(s, sep=null, maxsplit=-1)", "d": "Разбивает строку с конца.", "r": "разделить_справа"}, {"n": "rstrip", "c": "строки", "s": "rstrip(s, chars=null)", "d": "Убирает пробелы справа.", "r": "обрезать_справа"}, {"n": "sample", "c": "математика", "s": "sample(values, k)", "d": "Случайная выборка k элементов.", "r": "выборка"}, {"n": "seed", "c": "математика", "s": "seed(value)", "d": "Инициализирует генератор случайных чисел.", "r": "зерно"}, {"n": "set", "c": "словари", "s": "set(dict, key, value)", "d": "Записывает значение в словарь.", "r": "установить"}, {"n": "sha1", "c": "кодирование", "s": "sha1(text)", "d": "SHA-1-хеш строки в hex.", "r": "sha1"}, {"n": "sha256", "c": "кодирование", "s": "sha256(text)", "d": "SHA-256-хеш строки в hex.", "r": "sha256"}, {"n": "shuffle", "c": "математика", "s": "shuffle(values)", "d": "Перемешивает список на месте и возвращает его.", "r": "перемешать"}, {"n": "sign", "c": "математика", "s": "sign(x)", "d": "Знак числа: -1, 0 или 1.", "r": "знак"}, {"n": "sin", "c": "математика", "s": "sin(x)", "d": "Синус (радианы).", "r": "синус"}, {"n": "sinh", "c": "математика", "s": "sinh(x)", "d": "Гиперболический синус.", "r": "синус_гиперб"}, {"n": "sleep", "c": "время", "s": "sleep(seconds)", "d": "Приостанавливает выполнение.", "r": "пауза"}, {"n": "slice", "c": "строки", "s": "slice(value, start, end=null)", "d": "Срез строки или списка.", "r": "срез"}, {"n": "snake_case", "c": "строки", "s": "snake_case(s)", "d": "Превращает текст в snake_case.", "r": "регистр_с_подчёркиванием"}, {"n": "sort", "c": "списки", "s": "sort(values, desc=false)", "d": "Сортирует список и возвращает новый список.", "r": "сортировать"}, {"n": "sort_by", "c": "списки", "s": "sort_by(values, key_fn, desc=false)", "d": "Сортирует по ключу-функции.", "r": "сортировать_по"}, {"n": "sorted_keys", "c": "словари", "s": "sorted_keys(dict, desc=false)", "d": "Отсортированные ключи.", "r": "ключи_по_порядку"}, {"n": "split", "c": "строки", "s": "split(s, sep=null, maxsplit=-1)", "d": "Разбивает строку в список.", "r": "разделить"}, {"n": "split_lines", "c": "строки", "s": "split_lines(s)", "d": "Разбивает текст на строки.", "r": "разделить_строки"}, {"n": "sqrt", "c": "математика", "s": "sqrt(x)", "d": "Квадратный корень.", "r": "корень"}, {"n": "starts_with", "c": "строки", "s": "starts_with(s, prefix)", "d": "Начинается ли строка с prefix.", "r": "начинается_с"}, {"n": "stddev", "c": "статистика", "s": "stddev(values)", "d": "Стандартное отклонение.", "r": "отклонение"}, {"n": "str", "c": "строки", "s": "str(value)", "d": "Строковое представление значения.", "r": "строка"}, {"n": "strip", "c": "строки", "s": "strip(s, chars=null)", "d": "Убирает пробелы по краям.", "r": "обрезать"}, {"n": "substr", "c": "строки", "s": "substr(s, start, length=null)", "d": "Подстрока с позиции start.", "r": "подстрока"}, {"n": "sum", "c": "математика", "s": "sum(values, start=0)", "d": "Сумма элементов списка.", "r": "сумма"}, {"n": "sum_by", "c": "статистика", "s": "sum_by(values, fn)", "d": "Сумма значений, вычисленных функцией.", "r": "сумма_по"}, {"n": "swap", "c": "статистика", "s": "swap(a, b)", "d": "Возвращает пару [b, a].", "r": "поменять"}, {"n": "swapcase", "c": "строки", "s": "swapcase(s)", "d": "Меняет регистр каждого символа.", "r": "сменить_регистр"}, {"n": "tail", "c": "списки", "s": "tail(values)", "d": "Все элементы, кроме первого.", "r": "конец"}, {"n": "take", "c": "списки", "s": "take(values, n)", "d": "Первые n элементов.", "r": "взять_первых"}, {"n": "tan", "c": "математика", "s": "tan(x)", "d": "Тангенс (радианы).", "r": "тангенс"}, {"n": "tanh", "c": "математика", "s": "tanh(x)", "d": "Гиперболический тангенс.", "r": "тангенс_гиперб"}, {"n": "time_it", "c": "служебные", "s": "time_it(fn, ...args)", "d": "Возвращает [результат, секунды].", "r": "замерить"}, {"n": "time_str", "c": "время", "s": "time_str()", "d": "Текущее время в формате ЧЧ:ММ:СС.", "r": "время_стр"}, {"n": "times", "c": "функции", "s": "times(n, fn)", "d": "Вызывает fn(i) n раз и собирает результаты.", "r": "раз"}, {"n": "timestamp", "c": "время", "s": "timestamp(year, month, day, hour=0, minute=0, second=0)", "d": "Метка времени из даты.", "r": "метка_времени"}, {"n": "title", "c": "строки", "s": "title(s)", "d": "Каждое слово с заглавной буквы.", "r": "с_заглавных"}, {"n": "to_bool", "c": "типы", "s": "to_bool(value)", "d": "Приводит значение к true/false.", "r": "в_логическое"}, {"n": "to_dict", "c": "типы", "s": "to_dict(value)", "d": "Приводит пары к словарю.", "r": "в_словарь"}, {"n": "to_entries", "c": "словари", "s": "to_entries(dict)", "d": "Список пар [ключ, значение].", "r": "в_пары"}, {"n": "to_float", "c": "типы", "s": "to_float(value)", "d": "Приводит значение к дробному числу.", "r": "в_дробное"}, {"n": "to_int", "c": "типы", "s": "to_int(value)", "d": "Приводит значение к целому числу.", "r": "в_целое"}, {"n": "to_json", "c": "json", "s": "json_stringify(value, indent=0)", "d": "Сериализует значение в JSON.", "r": "в_json"}, {"n": "to_list", "c": "типы", "s": "to_list(value)", "d": "Приводит значение к списку.", "r": "в_список"}, {"n": "to_str", "c": "типы", "s": "to_str(value)", "d": "Приводит значение к строке.", "r": "в_строку"}, {"n": "transpose", "c": "списки", "s": "transpose(matrix)", "d": "Транспонирует матрицу (список списков).", "r": "транспонировать"}, {"n": "trim", "c": "строки", "s": "strip(s, chars=null)", "d": "Убирает пробелы по краям.", "r": "обрезать"}, {"n": "trunc", "c": "математика", "s": "trunc(x)", "d": "Отбрасывание дробной части.", "r": "отбросить_дробь"}, {"n": "type", "c": "типы", "s": "type(value)", "d": "Имя типа значения.", "r": "тип"}, {"n": "unescape", "c": "строки", "s": "unescape(s)", "d": "Раскрывает escape-последовательности.", "r": "раскодировать"}, {"n": "uniform", "c": "математика", "s": "uniform(a, b)", "d": "Случайное дробное число от a до b.", "r": "равномерное"}, {"n": "union", "c": "списки", "s": "union(a, b)", "d": "Объединение списков без повторов.", "r": "объединение"}, {"n": "unique", "c": "списки", "s": "unique(values)", "d": "Убирает повторы, сохраняя порядок.", "r": "уникальные"}, {"n": "update", "c": "словари", "s": "update(dict, other)", "d": "Дополняет словарь и возвращает его.", "r": "обновить"}, {"n": "upper", "c": "строки", "s": "upper(s)", "d": "Верхний регистр.", "r": "заглавные"}, {"n": "url_decode", "c": "кодирование", "s": "url_decode(text)", "d": "Раскодирует строку из URL.", "r": "url_раскодировать"}, {"n": "url_encode", "c": "кодирование", "s": "url_encode(text)", "d": "Кодирует строку для URL.", "r": "url_закодировать"}, {"n": "uuid", "c": "служебные", "s": "uuid()", "d": "Случайный UUID версии 4.", "r": "uuid"}, {"n": "values", "c": "словари", "s": "values(dict)", "d": "Список значений словаря.", "r": "значения"}, {"n": "variance", "c": "статистика", "s": "variance(values)", "d": "Дисперсия генеральной совокупности.", "r": "дисперсия"}, {"n": "words", "c": "строки", "s": "words(s)", "d": "Список слов строки.", "r": "слова"}, {"n": "write", "c": "файлы", "s": "write(...values)", "d": "Печатает значения без перевода строки.", "r": "вывести"}, {"n": "write_file", "c": "файлы", "s": "write_file(path, content)", "d": "Записывает текст в файл.", "r": "записать_файл"}, {"n": "zeros", "c": "списки", "s": "zeros(n)", "d": "Список из n нулей.", "r": "нули"}, {"n": "zfill", "c": "строки", "s": "zfill(s, width)", "d": "Дополняет нулями слева.", "r": "нули_слева"}, {"n": "zip", "c": "списки", "s": "zip(...lists)", "d": "Объединяет списки в список пар.", "r": "сшить"}];
+
+const SAMPLES = {
+  en: {
+    code: `# средний чек и самый дорогой товар
+fn average(values) {
+  return sum(values) / len(values)
+}
+
+let sales = [
+  {"товар": "монитор", "цена": 25000},
+  {"товар": "мышь", "цена": 2500}
+]
+
+let prices = map(sales, fn(s) { return s["цена"] })
+
+let report = {
+  "средний чек": round(average(prices), 2),
+  "самый дорогой": head(sort_by(sales, fn(s) { return -s["цена"] }))["товар"]
+}
+
+print(json_stringify(report, 2))`,
+    output: `{
+  "средний чек": 13750.0,
+  "самый дорогой": "монитор"
+}`
+  },
+  ru: {
+    code: `# средний чек и самый дорогой товар
+функция среднее_по(значения) {
+  вернуть сумма(значения) / длина(значения)
+}
+
+пусть продажи = [
+  {"товар": "монитор", "цена": 25000},
+  {"товар": "мышь", "цена": 2500}
+]
+
+пусть цены = отобразить(продажи, функция(п) { вернуть п["цена"] })
+
+пусть отчёт = {
+  "средний чек": округлить(среднее_по(цены), 2),
+  "самый дорогой": начало(сортировать_по(продажи, функция(п) { вернуть -п["цена"] }))["товар"]
+}
+
+печать(json_строка(отчёт, 2))`,
+    output: `{
+  "средний чек": 13750.0,
+  "самый дорогой": "монитор"
+}`
+  }
+};
+
+const codeBody = document.getElementById("code-body");
+const codeOutput = document.getElementById("code-output");
+
+function highlight(source) {
+  return source
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/(#[^\n]*)/g, '<span class="cm">$1</span>')
+    .replace(/"([^"\n]*)"/g, '<span class="st">"$1"</span>')
+    .replace(/\b(функция|пусть|вернуть|если|иначе|для|пока|в|и|или|не|fn|let|const|return|if|else|elif|for|while|in|and|or|not)\b/g, '<span class="kw">$1</span>')
+    .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+}
+
+function renderSample(lang) {
+  const sample = SAMPLES[lang];
+  codeBody.innerHTML = highlight(sample.code);
+  codeOutput.textContent = sample.output;
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((other) => other.setAttribute("aria-selected", String(other === tab)));
+    renderSample(tab.dataset.lang);
+  });
+});
+
+renderSample("en");
+
+const search = document.getElementById("lib-search");
+const filter = document.getElementById("lib-filter");
+const list = document.getElementById("lib-list");
+const count = document.getElementById("lib-count");
+
+[...new Set(DATA.map((item) => item.c))].forEach((category) => {
+  const option = document.createElement("option");
+  option.value = category;
+  option.textContent = category;
+  filter.append(option);
+});
+
+count.textContent = DATA.length;
+
+function render() {
+  const query = search.value.trim().toLowerCase();
+  const category = filter.value;
+  const found = DATA.filter((item) => {
+    if (category && item.c !== category) return false;
+    if (!query) return true;
+    return [item.n, item.r, item.s, item.d].some((field) => (field || "").toLowerCase().includes(query));
+  });
+
+  if (!found.length) {
+    list.innerHTML = '<div class="lib-empty">Ничего не найдено.</div>';
+    return;
+  }
+
+  const shown = found.slice(0, 60);
+  list.innerHTML = shown.map((item) => `
+    <div class="lib-row">
+      <code>${item.n}${item.r ? ' <span class="ru">· ' + item.r + "</span>" : ""}</code>
+      <span>${item.d || ""}</span>
+      <span class="cat">${item.c}</span>
+    </div>`).join("")
+    + (found.length > shown.length
+      ? `<div class="lib-empty">Показаны первые ${shown.length} из ${found.length}. Уточните запрос.</div>`
+      : "");
+}
+
+search.addEventListener("input", render);
+filter.addEventListener("change", render);
+render();
+
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const text = button.parentElement.querySelector("code").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "скопировано";
+    } catch (error) {
+      button.textContent = "не вышло";
+    }
+    setTimeout(() => { button.textContent = "копировать"; }, 1500);
+  });
+});
+</script>
+</body>
+</html>
