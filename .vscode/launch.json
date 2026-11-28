@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Конструктор окон",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/puzzle/app.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Проверить открытый проект",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/puzzle/cli.py",
+      "args": ["validate", "${file}"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Собрать открытый проект в HTML",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/puzzle/cli.py",
+      "args": [
+        "build",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.html"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Запустить язык Hyrdon на открытом .hyd",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["${file}"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    }
+  ]
+}

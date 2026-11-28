@@ -1,0 +1,355 @@
+# calculator.hyd — калькулятор выражений на Hyrdon
+#
+# Поддерживает + - * / // % **, скобки, унарный минус,
+# переменные (x = 2 + 3), ans и функции sqrt, abs, round, sin, cos, tan,
+# log, exp, pow, min, max.
+#
+# Запуск:  python run.py examples/calculator.hyd
+
+let tokens = []
+let pos = 0
+let variables = {"ans": 0}
+
+fn is_digit(ch) {
+  return ch >= "0" and ch <= "9"
+}
+
+fn is_letter(ch) {
+  let low = lower(ch)
+  return (low >= "a" and low <= "z") or ch == "_"
+}
+
+fn is_identifier(text) {
+  if len(text) == 0 { return false }
+  if not is_letter(text[0]) { return false }
+  let i = 1
+  while i < len(text) {
+    let ch = text[i]
+    if not (is_letter(ch) or is_digit(ch)) { return false }
+    i += 1
+  }
+  return true
+}
+
+fn push_token(kind, value) {
+  push(tokens, {"k": kind, "v": value})
+}
+
+fn tokenize(text) {
+  tokens = []
+  let i = 0
+  let n = len(text)
+  while i < n {
+    let ch = text[i]
+    if ch == " " or ch == "\t" {
+      i += 1
+    } elif is_digit(ch) or ch == "." {
+      let start = i
+      let dot = false
+      while i < n and (is_digit(text[i]) or text[i] == ".") {
+        if text[i] == "." { dot = true }
+        i += 1
+      }
+      let raw = slice(text, start, i)
+      push_token("num", dot ? parse_float(raw) : parse_int(raw))
+    } elif is_letter(ch) {
+      let start = i
+      while i < n and (is_letter(text[i]) or is_digit(text[i])) {
+        i += 1
+      }
+      push_token("name", slice(text, start, i))
+    } else {
+      let pair = i + 1 < n ? slice(text, i, i + 2) : ""
+      if pair == "**" or pair == "//" {
+        push_token("op", pair)
+        i += 2
+      } elif ch in "+-*/%()," {
+        push_token("op", ch)
+        i += 1
+      } else {
+        throw fmt("непонятный символ «{}»", ch)
+      }
+    }
+  }
+  push_token("eof", "")
+}
+
+fn peek() {
+  return tokens[pos]
+}
+
+fn take() {
+  let token = tokens[pos]
+  pos += 1
+  return token
+}
+
+fn expect_op(symbol) {
+  let token = take()
+  if token.k != "op" or token.v != symbol {
+    throw fmt("ожидалось «{}»", symbol)
+  }
+}
+
+fn expect_end() {
+  if peek().k != "eof" {
+    throw fmt("лишний текст: «{}»", peek().v)
+  }
+}
+
+fn args_count(name, expected) {
+  throw fmt("функция {} ждёт {} аргумент(а)", name, expected)
+}
+
+fn apply_function(name, args) {
+  let count = len(args)
+  if name == "sqrt" {
+    if count != 1 { args_count(name, 1) }
+    return sqrt(args[0])
+  }
+  if name == "abs" {
+    if count != 1 { args_count(name, 1) }
+    return abs(args[0])
+  }
+  if name == "floor" {
+    if count != 1 { args_count(name, 1) }
+    return floor(args[0])
+  }
+  if name == "ceil" {
+    if count != 1 { args_count(name, 1) }
+    return ceil(args[0])
+  }
+  if name == "round" {
+    if count == 1 { return round(args[0]) }
+    if count == 2 { return round(args[0], args[1]) }
+    args_count(name, 1)
+  }
+  if name == "sin" {
+    if count != 1 { args_count(name, 1) }
+    return sin(args[0])
+  }
+  if name == "cos" {
+    if count != 1 { args_count(name, 1) }
+    return cos(args[0])
+  }
+  if name == "tan" {
+    if count != 1 { args_count(name, 1) }
+    return tan(args[0])
+  }
+  if name == "exp" {
+    if count != 1 { args_count(name, 1) }
+    return exp(args[0])
+  }
+  if name == "log" {
+    if count == 1 { return log(args[0]) }
+    if count == 2 { return log(args[0], args[1]) }
+    args_count(name, 1)
+  }
+  if name == "pow" {
+    if count != 2 { args_count(name, 2) }
+    return pow(args[0], args[1])
+  }
+  if name == "min" {
+    if count != 2 { args_count(name, 2) }
+    return min(args[0], args[1])
+  }
+  if name == "max" {
+    if count != 2 { args_count(name, 2) }
+    return max(args[0], args[1])
+  }
+  throw fmt("неизвестная функция «{}»", name)
+}
+
+fn parse_primary() {
+  let token = peek()
+  if token.k == "num" {
+    take()
+    return token.v
+  }
+  if token.k == "name" {
+    take()
+    let name = lower(token.v)
+    if peek().k == "op" and peek().v == "(" {
+      take()
+      let args = []
+      if not (peek().k == "op" and peek().v == ")") {
+        while true {
+          push(args, parse_expr())
+          if peek().k == "op" and peek().v == "," {
+            take()
+          } else {
+            break
+          }
+        }
+      }
+      expect_op(")")
+      return apply_function(name, args)
+    }
+    if name == "pi" { return PI }
+    if name == "e" { return E }
+    if name == "ans" { return variables["ans"] }
+    if name in variables { return variables[name] }
+    throw fmt("неизвестное имя «{}»", name)
+  }
+  if token.k == "op" and token.v == "(" {
+    take()
+    let value = parse_expr()
+    expect_op(")")
+    return value
+  }
+  throw "ожидалось число, имя или скобка"
+}
+
+fn parse_unary() {
+  let token = peek()
+  if token.k == "op" and token.v == "-" {
+    take()
+    return -parse_unary()
+  }
+  if token.k == "op" and token.v == "+" {
+    take()
+    return parse_unary()
+  }
+  return parse_power()
+}
+
+fn parse_power() {
+  let base = parse_primary()
+  if peek().k == "op" and peek().v == "**" {
+    take()
+    return base ** parse_unary()
+  }
+  return base
+}
+
+fn parse_term() {
+  let value = parse_unary()
+  while true {
+    let token = peek()
+    if token.k != "op" or not (token.v in ["*", "/", "//", "%"]) {
+      break
+    }
+    take()
+    let right = parse_unary()
+    if token.v == "*" {
+      value = value * right
+    } elif token.v == "/" {
+      value = value / right
+    } elif token.v == "//" {
+      value = value // right
+    } else {
+      value = value % right
+    }
+  }
+  return value
+}
+
+fn parse_expr() {
+  let value = parse_term()
+  while true {
+    let token = peek()
+    if token.k != "op" or not (token.v in "+-") {
+      break
+    }
+    take()
+    let right = parse_term()
+    if token.v == "+" {
+      value = value + right
+    } else {
+      value = value - right
+    }
+  }
+  return value
+}
+
+fn trim_zeros(text) {
+  if find(text, ".") == -1 { return text }
+  let end = len(text)
+  while end > 0 and text[end - 1] == "0" {
+    end -= 1
+  }
+  if end > 0 and text[end - 1] == "." {
+    end -= 1
+  }
+  return slice(text, 0, end)
+}
+
+fn show(value) {
+  if is_int(value) {
+    return fmt("{}", value)
+  }
+  return trim_zeros(fmt("{}", round(value, 10)))
+}
+
+fn run_line(text) {
+  let eq = find(text, "=")
+  if eq > 0 {
+    let name = strip(slice(text, 0, eq))
+    if is_identifier(name) {
+      tokenize(slice(text, eq + 1))
+      pos = 0
+      let value = parse_expr()
+      expect_end()
+      variables[name] = value
+      return value
+    }
+  }
+  tokenize(text)
+  pos = 0
+  let value = parse_expr()
+  expect_end()
+  return value
+}
+
+fn show_help() {
+  print("Как считать:")
+  print("  2 + 3 * 4          обычная арифметика")
+  print("  (1 + 2) ** 3       скобки и степень")
+  print("  17 // 5, 17 % 5    целочисленное деление и остаток")
+  print("  x = 2 + 3          переменная, потом x * 10")
+  print("  ans * 2            прошлый результат")
+  print("  sqrt(16), log(8, 2), round(pi, 3)")
+  print("Команды: help, vars, exit")
+}
+
+fn show_variables() {
+  if len(variables) == 0 {
+    print("переменных пока нет")
+    return
+  }
+  for name in keys(variables) {
+    print(fmt("  {} = {}", name, show(variables[name])))
+  }
+}
+
+fn main() {
+  print("Калькулятор Hyrdon. help — справка, exit — выход.")
+  while true {
+    let line = read_line("> ")
+    if line == null { break }
+    let text = strip(line)
+    if text == "" { continue }
+    let command = lower(text)
+    if command == "exit" or command == "quit" or command == "выход" {
+      break
+    }
+    if command == "help" {
+      show_help()
+      continue
+    }
+    if command == "vars" {
+      show_variables()
+      continue
+    }
+    try {
+      let value = run_line(text)
+      variables["ans"] = value
+      print("= " + show(value))
+    } catch error {
+      print("Ошибка: " + error)
+    }
+  }
+  print("Пока.")
+}
+
+main()

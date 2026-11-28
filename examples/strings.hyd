@@ -1,0 +1,43 @@
+# strings.hyd — всё про строки
+
+let text = "  Hyrdon — маленький язык с большими возможностями  "
+print("исходная длина:", len(text))
+let clean = strip(text)
+print("очищено:", clean)
+
+print("верхний:", upper(clean))
+print("нижний:", lower(clean))
+print("заголовок:", title("привет мир"))
+
+let parts = words(clean)
+print("слов:", len(parts))
+print("слова:", parts)
+
+print("замена:", replace(clean, "маленький", "компактный"))
+print("позиция 'язык':", find(clean, "язык"))
+print("начинается с Hyrdon:", starts_with(clean, "Hyrdon"))
+print("дефисы:", join(words("a b c"), "-"))
+
+print("camel:", camel_case("hello world example"))
+print("snake:", snake_case("HelloWorldExample"))
+print("kebab:", kebab_case("HelloWorldExample"))
+print("pascal:", pascal_case("hello world"))
+
+let csv = "яблоко,банан,груша"
+let fruits = split(csv, ",")
+print("фрукты:", fruits, "| всего:", len(fruits))
+print("обратно:", join(fruits, "; "))
+
+print("код 'Я':", ord("Я"), "| символ 1103:", chr(1103))
+print("повтор:", repeat("ab", 3))
+print("срез:", slice(clean, 0, 6))
+print("центр:", "[" + center("ok", 10, "-") + "]")
+print("число:", format_number(1234567.891, 2, " "))
+print("sha256:", substr(sha256("hyrdon"), 0, 16), "...")
+
+let sentence = "  несколько   лишних   пробелов  "
+print("[" + join(words(sentence), " ") + "]")
+
+print("палиндром:", lower("AbBa") == reverse(lower("AbBa")))
+print("escape:", escape("строка с \"кавычками\" и\nпереводом"))
+print("unescape:", unescape("a\\tb"))

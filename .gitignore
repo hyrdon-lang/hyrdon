@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Rust
+rust/hyrdon-rs/target/
+**/*.rs.bk
+
+# Сгенерированное и служебное
+site/.office-verify/
+preview-*.png
+*.log
+
+# Медиа: трек и собранный ролик держим локально, в репозиторий не кладём
+asset/*.mp3
+asset/*.mp4

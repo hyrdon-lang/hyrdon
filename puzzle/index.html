@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrdon Конструктор — конструктор приложений</title>
+<style>
+:root{
+  --ink:#122229; --ink-soft:#3d5259; --muted:#6c7f85;
+  --paper:#eef2f0; --surface:#ffffff; --surface-2:#f6faf8;
+  --line:#d6dfda; --line-strong:#b7c6c0;
+  --accent:#157a6e; --accent-ink:#0c4a43; --amber:#eda13f; --danger:#b0472f;
+  --mono:"Cascadia Code","Consolas","SFMono-Regular",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.topbar{display:flex;align-items:center;gap:14px;padding:9px 16px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.01em}
+.brand svg{color:var(--accent);flex:none}
+.brand b{font-weight:700}
+.name-field{flex:1;min-width:150px;max-width:300px}
+.name-field input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-weight:600}
+.toolbar{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
+.field-inline,.color-field{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.field-inline select{padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-family:var(--sans);font-size:12px}
+.color-field input{width:32px;height:29px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);cursor:pointer;white-space:nowrap;font-size:12.5px;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.danger{border-color:var(--danger);color:var(--danger);background:#fbefec}
+.btn.as-label{cursor:pointer}
+
+.workspace{flex:1;display:grid;grid-template-columns:262px minmax(0,1fr) 372px;min-height:0}
+.palette{background:var(--surface);border-right:1px solid var(--line);padding:13px 12px;overflow:auto}
+.panel-title{margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.palette-note{margin:7px 0 14px;font-size:12px;line-height:1.5;color:var(--muted)}
+.group{margin-bottom:15px}
+.group h3{margin:0 0 6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--line-strong)}
+.palette-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 7px;border:1px solid transparent;border-radius:9px;background:none;cursor:grab;text-align:left}
+.palette-item:hover{background:var(--surface-2);border-color:var(--line)}
+.palette-item .name{font-size:13px}
+.badge{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:7px;background:#e7f0ed;color:var(--accent-ink);font-family:var(--mono);font-size:11px;font-weight:600;flex:none}
+
+.canvas-wrap{display:flex;flex-direction:column;min-width:0;min-height:0}
+.canvas-head{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+.canvas-head .count{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.canvas{flex:1;overflow:auto;padding:16px 18px 56px;background-image:radial-gradient(circle at 1px 1px,rgba(18,34,41,.10) 1px,transparent 0);background-size:20px 20px}
+.canvas>*{width:min(620px,100%);margin-left:auto;margin-right:auto}
+.piece{position:relative;display:flex;align-items:center;gap:10px;padding:8px 9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.piece::before{content:"";position:absolute;top:-5px;left:28px;width:20px;height:8px;border-radius:6px 6px 0 0;background:var(--amber)}
+.piece.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(21,122,110,.15)}
+.piece .grip{color:var(--line-strong);font-size:13px;line-height:1}
+.piece-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.piece-text strong{font-size:12.5px;font-weight:600}
+.piece-text span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.piece-tools{display:flex;gap:2px;opacity:.45;transition:opacity .15s}
+.piece:hover .piece-tools,.piece.selected .piece-tools{opacity:1}
+.piece-tools button{width:25px;height:25px;border:0;border-radius:6px;background:none;color:var(--ink-soft);cursor:pointer;font-size:12px;line-height:1}
+.piece-tools button:hover{background:var(--surface-2)}
+.piece-tools button[data-tool="del"]:hover{color:var(--danger);background:#fbeeea}
+.dropzone{height:12px;border-radius:6px;transition:background .12s}
+.dropzone.hot{background:repeating-linear-gradient(90deg,var(--accent) 0 9px,transparent 9px 15px)}
+.empty{border:2px dashed var(--line-strong);border-radius:16px;padding:42px 22px;text-align:center;color:var(--muted);background:rgba(255,255,255,.66)}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+
+.inspector{background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.props{flex:1;overflow:auto;padding:13px 15px 16px}
+.props-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.props-head small{display:block;color:var(--muted);font-size:11px}
+.props-hint{font-size:13px;line-height:1.55;color:var(--ink-soft)}
+.props-hint ol{padding-left:18px;margin:9px 0;display:flex;flex-direction:column;gap:5px}
+.props-empty{font-size:12.5px;color:var(--muted);line-height:1.5}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field-label{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field input[type=text],.field input[type=number],.field textarea,.field select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.field textarea{resize:vertical;min-height:62px;line-height:1.45}
+.field input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.props-actions{display:flex;gap:7px;margin-top:12px}
+
+.preview-wrap{border-top:1px solid var(--line);padding:10px 13px 13px}
+.preview-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.preview-head .seg{display:flex;margin-left:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.preview-head .seg button{border:0;background:none;padding:5px 8px;font-size:10.5px;cursor:pointer;color:var(--muted)}
+.preview-head .seg button.on{background:var(--surface);color:var(--ink);font-weight:600}
+.preview-head .open{border:0;background:none;color:var(--accent);cursor:pointer;font-size:11.5px;padding:4px}
+.preview-shell{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:304px;display:flex;justify-content:center}
+.preview-shell #preview{width:100%;height:100%;overflow:auto;background:#fff;transition:width .2s}
+.preview-shell.phone #preview{width:390px;max-width:100%}
+
+.statusbar{display:flex;align-items:center;gap:8px;padding:5px 16px;border-top:1px solid var(--line);background:var(--surface);font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.statusbar .spacer{flex:1}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:80vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1180px){.workspace{grid-template-columns:232px minmax(0,1fr) 320px}}
+@media (max-width:980px){
+  body{height:auto;min-height:100vh;overflow:auto}
+  .workspace{display:flex;flex-direction:column}
+  .palette{border-right:0;border-bottom:1px solid var(--line)}
+  .palette-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+  .group{min-width:0;margin-bottom:0}
+  .canvas-wrap{min-height:58vh}
+  .inspector{border-left:0;border-top:1px solid var(--line)}
+  .props{overflow:visible}
+  .toolbar{margin-left:0;width:100%}
+  .name-field{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<h1 class="sr-only">Hyrdon Конструктор — конструктор приложений</h1>
+<header class="topbar">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="2" y="2" width="7" height="7" rx="1.6" fill="currentColor"></rect>
+      <rect x="11" y="11" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"></rect>
+      <circle cx="14.5" cy="5.5" r="2.6" fill="currentColor" opacity=".3"></circle>
+    </svg>
+    <span>Hyrdon <b>Puzzle</b></span>
+  </div>
+  <label class="name-field">
+    <span hidden>Название приложения</span>
+    <input id="project-name" value="Моё приложение" maxlength="60" aria-label="Название приложения">
+  </label>
+  <div class="toolbar">
+    <label class="field-inline">Шаблон
+      <select id="templates" aria-label="Шаблон">
+        <option value="">Выбрать…</option>
+        <option value="landing">Лендинг</option>
+        <option value="quiz">Викторина</option>
+        <option value="notes">Заметки</option>
+      </select>
+    </label>
+    <label class="field-inline">Тема
+      <select id="theme" aria-label="Тема приложения">
+        <option value="light">Светлая</option>
+        <option value="dark">Тёмная</option>
+        <option value="mint">Мята</option>
+      </select>
+    </label>
+    <label class="color-field">Цвет <input type="color" id="accent" value="#157a6e" aria-label="Акцентный цвет"></label>
+    <button id="btn-html" class="btn primary" type="button">Скачать HTML</button>
+    <button id="btn-hyd" class="btn" type="button">Скачать .hyd</button>
+    <button id="btn-project" class="btn" type="button">Проект .json</button>
+    <label class="btn as-label">Загрузить
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </label>
+    <button id="btn-clear" class="btn ghost" type="button">Очистить</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="palette">
+    <h2 class="panel-title">Блоки</h2>
+    <p class="palette-note">Перетащите блок на поле или нажмите на него — он добавится в конец.</p>
+    <div class="palette-groups" id="palette"></div>
+  </aside>
+
+  <section class="canvas-wrap">
+    <div class="canvas-head">
+      <h2 class="panel-title">Поле сборки</h2>
+      <span class="count" id="count">Блоков: 0</span>
+    </div>
+    <div class="canvas" id="canvas">
+      <div class="empty" id="empty">
+        <strong>Соберите приложение из блоков</strong>
+        Слева — готовые детали: тексты, карточки, кнопки, счётчики и вопросы.
+        Перетащите их сюда, меняйте порядок и настройки справа.
+      </div>
+    </div>
+  </section>
+
+  <aside class="inspector">
+    <div class="props" id="props"></div>
+    <div class="preview-wrap">
+      <div class="preview-head">
+        <h2 class="panel-title">Просмотр</h2>
+        <div class="seg" id="seg">
+          <button type="button" data-width="desktop" class="on">Десктоп</button>
+          <button type="button" data-width="phone">Телефон</button>
+        </div>
+        <button type="button" class="open" id="btn-open">Открыть</button>
+      </div>
+      <div class="preview-shell" id="preview-shell">
+        <div id="preview" role="region" aria-label="Предпросмотр приложения"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="statusbar">
+  <span id="status">Готово</span>
+  <span aria-hidden="true">·</span>
+  <span id="count-label">Блоков: 0</span>
+  <span class="spacer"></span>
+  <span>Перетаскивание · Автосохранение · Экспорт HTML и Hyrdon</span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+var STORAGE_KEY = "hyrdon-puzzle-v1";
+var ACCENT_DEFAULT = "#157a6e";
+
+/* ------------------------------------------------------------------ */
+/* Данные                                                             */
+/* ------------------------------------------------------------------ */
+
+var THEMES = {
+  light: { bg: "#f7f5f0", card: "#ffffff", ink: "#17242b", muted: "#5f6f74", line: "#e3ded3" },
+  dark:  { bg: "#0f151c", card: "#18222c", ink: "#e9f0f3", muted: "#9fb0b8", line: "#2a3642" },
+  mint:  { bg: "#eef7f2", card: "#ffffff", ink: "#14342c", muted: "#4f6f65", line: "#d2e6dc" }
+};
+
+var TYPES = {
+  heading: {
+    group: "Текст", name: "Заголовок", badge: "H1",
+    defaults: { text: "Новый заголовок", level: "1" },
+    fields: [
+      { key: "text", label: "Текст", kind: "text" },
+      { key: "level", label: "Размер", kind: "select", options: [["1","Крупный"],["2","Средний"],["3","Мелкий"]] }
+    ],
+    summary: function(p){ return p.text; },
+    html: function(p){
+      var lvl = ["1","2","3"].indexOf(String(p.level)) >= 0 ? String(p.level) : "1";
+      return "<h" + lvl + ">" + esc(p.text) + "</h" + lvl + ">";
+    }
+  },
+  text: {
+    group: "Текст", name: "Абзац", badge: "¶",
+    defaults: { content: "Новый абзац текста. Выберите блок и отредактируйте его справа." },
+    fields: [{ key: "content", label: "Текст", kind: "area" }],
+    summary: function(p){ return p.content; },
+    html: function(p){ return '<p class="pz-text">' + esc(p.content).replace(/\n/g, "<br>") + "</p>"; }
+  },
+  quote: {
+    group: "Текст", name: "Цитата", badge: "“”",
+    defaults: { text: "Хорошая мысль стоит того, чтобы её сохранить.", author: "" },
+    fields: [
+      { key: "text", label: "Текст цитаты", kind: "area" },
+      { key: "author", label: "Автор", kind: "text" }
+    ],
+    summary: function(p){ return p.text; },
+    html: function(p){
+      return '<blockquote class="pz-quote">' + esc(p.text) +
+        (p.author ? "<footer>— " + esc(p.author) + "</footer>" : "") + "</blockquote>";
+    }
+  },
+  image: {
+    group: "Медиа", name: "Картинка", badge: "▧",
+    defaults: { src: "", alt: "Иллюстрация", caption: "" },
+    fields: [
+      { key: "src", label: "Адрес картинки", kind: "text" },
+      { key: "alt", label: "Описание", kind: "text" },
+      { key: "caption", label: "Подпись", kind: "text" }
+    ],
+    summary: function(p){ return p.caption || p.alt || p.src || "Без картинки"; },
+    html: function(p){
+      if (p.src) {
+        return '<figure class="pz-figure"><img src="' + attr(p.src) + '" alt="' + attr(p.alt) +
+          '" loading="lazy">' + (p.caption ? "<figcaption>" + esc(p.caption) + "</figcaption>" : "") + "</figure>";
+      }
+      return '<div class="pz-img-empty" role="img" aria-label="' + attr(p.alt || "Иллюстрация") + '">' +
+        esc(p.caption || p.alt || "Иллюстрация") + "</div>";
+    }
+  },
+  card: {
+    group: "Медиа", name: "Карточка", badge: "▤",
+    defaults: { title: "Заголовок карточки", text: "Короткое пояснение внутри карточки." },
+    fields: [
+      { key: "title", label: "Заголовок", kind: "text" },
+      { key: "text", label: "Текст", kind: "area" }
+    ],
+    summary: function(p){ return p.title; },
+    html: function(p){
+      return '<section class="pz-card"><h3>' + esc(p.title) + "</h3><p>" +
+        esc(p.text).replace(/\n/g, "<br>") + "</p></section>";
+    }
+  },
+  divider: {
+    group: "Медиа", name: "Разделитель", badge: "—",
+    defaults: {}, fields: [],
+    summary: function(){ return "Горизонтальная линия"; },
+    html: function(){ return "<hr>"; }
+  },
+  button: {
+    group: "Действия", name: "Кнопка", badge: "▶",
+    defaults: { label: "Нажмите", action: "alert", message: "Привет! Это приложение собрано из блоков.", href: "https://example.com" },
+    fields: [
+      { key: "label", label: "Надпись", kind: "text" },
+      { key: "action", label: "Действие", kind: "select", options: [["alert","Показать сообщение"],["link","Открыть ссылку"]] },
+      { key: "message", label: "Текст сообщения", kind: "text", when: function(p){ return p.action === "alert"; } },
+      { key: "href", label: "Адрес ссылки", kind: "text", when: function(p){ return p.action === "link"; } }
+    ],
+    summary: function(p){ return p.label; },
+    html: function(p){
+      if (p.action === "link") {
+        return '<a class="pz-btn" href="' + attr(p.href || "#") + '" target="_blank" rel="noopener">' + esc(p.label) + "</a>";
+      }
+      return '<button type="button" class="pz-btn" data-action="alert" data-message="' + attr(p.message) + '">' +
+        esc(p.label) + "</button>";
+    }
+  },
+  download: {
+    group: "Действия", name: "Скачать с сайта", badge: "⤓",
+    defaults: { label: "Скачать файл", src: "", filename: "", note: "" },
+    fields: [
+      { key: "label", label: "Надпись на кнопке", kind: "text" },
+      { key: "src", label: "Ссылка на файл", kind: "text" },
+      { key: "filename", label: "Имя файла (необязательно)", kind: "text" },
+      { key: "note", label: "Подпись под кнопкой", kind: "text" }
+    ],
+    summary: function(p){ return p.label || p.src || "Кнопка скачивания"; },
+    html: function(p){
+      var label = esc(p.label || "Скачать файл");
+      var note = p.note ? '<p class="pz-note">' + esc(p.note) + "</p>" : "";
+      if (!/^https?:\/\//i.test(String(p.src || "").trim())) {
+        return '<div class="pz-download"><span class="pz-btn disabled">' + label +
+          '</span><p class="pz-note">Впишите ссылку на файл в настройках блока.</p></div>';
+      }
+      return '<div class="pz-download"><a class="pz-btn" href="' + attr(p.src) + '" download="' +
+        attr(p.filename || "") + '" target="_blank" rel="noopener">' + label + "</a>" + note + "</div>";
+    }
+  },
+  input: {
+    group: "Действия", name: "Поле ввода", badge: "✎",
+    defaults: { label: "Ваше имя", placeholder: "Введите текст", type: "text" },
+    fields: [
+      { key: "label", label: "Подпись", kind: "text" },
+      { key: "placeholder", label: "Подсказка", kind: "text" },
+      { key: "type", label: "Тип", kind: "select", options: [["text","Текст"],["email","Эл. почта"],["number","Число"]] }
+    ],
+    summary: function(p){ return p.label; },
+    html: function(p){
+      return '<label class="pz-field"><span>' + esc(p.label) + '</span><input type="' + attr(p.type || "text") +
+        '" placeholder="' + attr(p.placeholder) + '"></label>';
+    }
+  },
+  list: {
+    group: "Действия", name: "Список", badge: "≡",
+    defaults: { title: "Список", items: ["Первый пункт", "Второй пункт", "Третий пункт"], addable: true },
+    fields: [
+      { key: "title", label: "Заголовок", kind: "text" },
+      { key: "items", label: "Пункты (по одному в строке)", kind: "lines" },
+      { key: "addable", label: "Можно добавлять пункты", kind: "bool" }
+    ],
+    summary: function(p){ return p.title + " · " + (p.items || []).length; },
+    html: function(p){
+      var items = (p.items || []).map(function(item){ return "<li>" + esc(item) + "</li>"; }).join("");
+      var add = p.addable
+        ? '<div class="add"><input class="pz-input" placeholder="Новый пункт" aria-label="Новый пункт">' +
+          '<button type="button" class="pz-btn small" data-list-add>Добавить</button></div>'
+        : "";
+      return '<div class="pz-list"><h3>' + esc(p.title) + "</h3><ul>" + items + "</ul>" + add + "</div>";
+    }
+  },
+  counter: {
+    group: "Интерактив", name: "Счётчик", badge: "±",
+    defaults: { label: "Счётчик", start: 0, step: 1 },
+    fields: [
+      { key: "label", label: "Подпись", kind: "text" },
+      { key: "start", label: "Начальное значение", kind: "num" },
+      { key: "step", label: "Шаг", kind: "num" }
+    ],
+    summary: function(p){ return p.label + " · " + p.start; },
+    html: function(p){
+      var step = Number(p.step) || 1;
+      var start = Number(p.start) || 0;
+      return '<div class="pz-counter"><span>' + esc(p.label) + '</span><div class="pz-counter-controls">' +
+        '<button type="button" class="pz-icon-btn" data-counter="' + (-step) + '" aria-label="Уменьшить">−</button>' +
+        "<output data-counter-value>" + start + "</output>" +
+        '<button type="button" class="pz-icon-btn" data-counter="' + step + '" aria-label="Увеличить">+</button>' +
+        "</div></div>";
+    }
+  },
+  timer: {
+    group: "Интерактив", name: "Таймер", badge: "◷",
+    defaults: { label: "Таймер", seconds: 60 },
+    fields: [
+      { key: "label", label: "Подпись", kind: "text" },
+      { key: "seconds", label: "Секунды", kind: "num" }
+    ],
+    summary: function(p){ return p.label + " · " + p.seconds + " с"; },
+    html: function(p){
+      var seconds = Math.max(1, Number(p.seconds) || 60);
+      return '<div class="pz-timer" data-seconds="' + seconds + '"><span>' + esc(p.label) +
+        '</span><div class="pz-counter-controls"><output data-timer-value>--:--</output>' +
+        '<button type="button" class="pz-btn small" data-timer="start">Старт</button>' +
+        '<button type="button" class="pz-btn small ghost" data-timer="reset">Сброс</button>' +
+        "</div></div>";
+    }
+  },
+  progress: {
+    group: "Интерактив", name: "Прогресс", badge: "▰",
+    defaults: { label: "Прогресс", value: 60 },
+    fields: [
+      { key: "label", label: "Подпись", kind: "text" },
+      { key: "value", label: "Значение (0–100)", kind: "num" }
+    ],
+    summary: function(p){ return p.label + " · " + p.value + "%"; },
+    html: function(p){
+      var value = Math.max(0, Math.min(100, Number(p.value) || 0));
+      return '<div class="pz-progress"><span>' + esc(p.label) + '</span><div class="bar"><i style="width:' +
+        value + '%"></i></div><em>' + value + "%</em></div>";
+    }
+  },
+  quiz: {
+    group: "Интерактив", name: "Вопрос", badge: "?",
+    defaults: { question: "Сколько будет 2 + 2 * 2?", options: ["4", "6", "8"], correct: 1 },
+    fields: [
+      { key: "question", label: "Вопрос", kind: "area" },
+      { key: "options", label: "Варианты (по одному в строке)", kind: "lines" },
+      { key: "correct", label: "Номер верного варианта", kind: "num" }
+    ],
+    summary: function(p){ return p.question; },
+    html: function(p){
+      var options = p.options || [];
+      var answer = Math.max(1, Math.min(options.length || 1, Number(p.correct) || 1)) - 1;
+      var list = options.map(function(option, index){
+        return '<label><input type="radio" name="q_' + attr(p.id) + '" value="' + index + '"><span>' + esc(option) + "</span></label>";
+      }).join("");
+      return '<div class="pz-quiz" data-answer="' + answer + '"><h3>' + esc(p.question) + "</h3>" + list +
+        '<button type="button" class="pz-btn small" data-quiz-check>Проверить</button>' +
+        '<p class="pz-quiz-result" data-quiz-result></p></div>';
+    }
+  },
+  tasks: {
+    group: "Интерактив", name: "Чек-лист", badge: "✓",
+    defaults: { title: "Чек-лист", items: ["Первый шаг", "Второй шаг", "Третий шаг"] },
+    fields: [
+      { key: "title", label: "Заголовок", kind: "text" },
+      { key: "items", label: "Пункты (по одному в строке)", kind: "lines" }
+    ],
+    summary: function(p){ return p.title; },
+    html: function(p){
+      var items = (p.items || []).map(function(item){
+        return '<label><input type="checkbox"><span>' + esc(item) + "</span></label>";
+      }).join("");
+      return '<div class="pz-tasks"><h3>' + esc(p.title) + "</h3>" + items + "</div>";
+    }
+  }
+};
+
+var APP_ROOT = null;
+
+function appRuntime(){
+  var root = APP_ROOT;
+  if (!root) return;
+  function fmtTime(seconds){
+    var m = Math.floor(seconds / 60), s = seconds % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  if (!root.__pzBound) {
+    root.__pzBound = true;
+    root.addEventListener("click", function(event){
+      var action = event.target.closest("[data-action]");
+      if (action && action.getAttribute("data-action") === "alert") {
+        alert(action.getAttribute("data-message") || "");
+      }
+      var inc = event.target.closest("[data-counter]");
+      if (inc) {
+        var counterBox = inc.closest(".pz-counter");
+        var out = counterBox.querySelector("[data-counter-value]");
+        var step = parseFloat(inc.getAttribute("data-counter")) || 0;
+        out.textContent = String((parseFloat(out.textContent) || 0) + step);
+      }
+      var add = event.target.closest("[data-list-add]");
+      if (add) {
+        var listBox = add.closest(".pz-list");
+        var input = listBox.querySelector(".add input");
+        var text = input.value.trim();
+        if (text) {
+          var li = document.createElement("li");
+          li.textContent = text;
+          listBox.querySelector("ul").appendChild(li);
+          input.value = "";
+          input.focus();
+        }
+      }
+      var check = event.target.closest("[data-quiz-check]");
+      if (check) {
+        var quiz = check.closest(".pz-quiz");
+        var picked = quiz.querySelector("input[type=radio]:checked");
+        var result = quiz.querySelector("[data-quiz-result]");
+        if (!picked) {
+          result.textContent = "Сначала выберите вариант.";
+          result.className = "pz-quiz-result miss";
+        } else if (picked.value === quiz.getAttribute("data-answer")) {
+          result.textContent = "Верно.";
+          result.className = "pz-quiz-result hit";
+        } else {
+          result.textContent = "Неверно. Попробуйте ещё раз.";
+          result.className = "pz-quiz-result miss";
+        }
+      }
+    });
+    root.addEventListener("keydown", function(event){
+      if (event.key !== "Enter") return;
+      var input = event.target.closest(".add input");
+      if (!input) return;
+      var list = input.closest(".pz-list");
+      var button = list.querySelector("[data-list-add]");
+      if (button) { button.click(); event.preventDefault(); }
+    });
+  }
+  if (root.__pzTimers) {
+    root.__pzTimers.forEach(function(id){ clearInterval(id); });
+  }
+  root.__pzTimers = [];
+  Array.prototype.forEach.call(root.querySelectorAll(".pz-timer"), function(box){
+    var out = box.querySelector("[data-timer-value]");
+    var total = parseInt(box.getAttribute("data-seconds"), 10) || 60;
+    var left = total, id = null;
+    function paint(){ out.textContent = fmtTime(Math.max(0, left)); }
+    paint();
+    Array.prototype.forEach.call(box.querySelectorAll("[data-timer]"), function(button){
+      button.addEventListener("click", function(){
+        var command = button.getAttribute("data-timer");
+        if (command === "start") {
+          if (id) return;
+          id = setInterval(function(){
+            left -= 1;
+            if (left <= 0) { left = 0; clearInterval(id); id = null; paint(); return; }
+            paint();
+          }, 1000);
+          root.__pzTimers.push(id);
+        } else {
+          if (id) { clearInterval(id); id = null; }
+          left = total;
+          paint();
+        }
+      });
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Помощники                                                          */
+/* ------------------------------------------------------------------ */
+
+var seq = 0;
+function uid(){
+  seq += 1;
+  return "p" + Date.now().toString(36) + seq.toString(36) + Math.random().toString(36).slice(2, 5);
+}
+
+function deepClone(value){ return JSON.parse(JSON.stringify(value)); }
+
+function esc(value){
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+var attr = esc;
+
+function makePiece(type, overrides){
+  var piece = { id: uid(), type: type };
+  var defaults = deepClone(TYPES[type].defaults);
+  Object.keys(defaults).forEach(function(key){ piece[key] = defaults[key]; });
+  if (overrides) {
+    Object.keys(overrides).forEach(function(key){ piece[key] = deepClone(overrides[key]); });
+  }
+  return piece;
+}
+
+var TRANSLIT = { "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya" };
+
+function slug(name){
+  var text = String(name || "").toLowerCase().split("").map(function(ch){
+    return Object.prototype.hasOwnProperty.call(TRANSLIT, ch) ? TRANSLIT[ch] : ch;
+  }).join("");
+  var cleaned = text.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return cleaned || "hyrdon-app";
+}
+
+function b64utf8(text){
+  var bytes = new TextEncoder().encode(text);
+  var binary = "";
+  var chunk = 0x8000;
+  for (var index = 0; index < bytes.length; index += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
+  }
+  return btoa(binary);
+}
+
+function download(filename, text, mime){
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ------------------------------------------------------------------ */
+/* Генератор приложения                                               */
+/* ------------------------------------------------------------------ */
+
+function appStyles(themeName, accent){
+  var t = THEMES[themeName] || THEMES.light;
+  var color = /^#[0-9a-fA-F]{6}$/.test(String(accent)) ? accent : ACCENT_DEFAULT;
+  return [
+    ":root{--bg:" + t.bg + ";--card:" + t.card + ";--ink:" + t.ink + ";--muted:" + t.muted + ";--line:" + t.line + ";--accent:" + color + "}",
+    '*{box-sizing:border-box}',
+    'html,body{margin:0}',
+    'body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}',
+    '.app{max-width:720px;margin:0 auto;padding:56px 24px 96px;display:flex;flex-direction:column;gap:20px}',
+    'h1,h2,h3{margin:0;line-height:1.18;font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}',
+    'h1{font-size:clamp(32px,5vw,46px)}',
+    'h2{font-size:clamp(26px,4vw,34px)}',
+    'h3{font-size:22px}',
+    'p{margin:0;font-size:17px}',
+    '.pz-text{color:var(--ink)}',
+    '.pz-quote{margin:0;padding:6px 0 6px 18px;border-left:3px solid var(--accent);font-size:19px}',
+    '.pz-quote footer{margin-top:6px;font-size:14px;color:var(--muted)}',
+    '.pz-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}',
+    '.pz-card p{color:var(--muted);font-size:16px}',
+    'hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}',
+    '.pz-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:10px;background:var(--accent);color:#fff;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;width:fit-content}',
+    '.pz-btn:hover{filter:brightness(1.06)}',
+    '.pz-btn.small{padding:9px 14px;font-size:14px}',
+    '.pz-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}',
+    '.pz-btn.disabled{background:var(--line);color:var(--muted);cursor:not-allowed}',
+    '.pz-download{display:flex;flex-direction:column;gap:8px}',
+    '.pz-download .pz-note{margin:0;font-size:13px;color:var(--muted)}',
+    '.pz-icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}',
+    '.pz-icon-btn:hover{border-color:var(--accent)}',
+    '.pz-field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}',
+    '.pz-field input{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}',
+    '.pz-list{display:flex;flex-direction:column;gap:10px}',
+    '.pz-list ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}',
+    '.pz-list .add{display:flex;gap:8px}',
+    '.pz-input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}',
+    '.pz-counter,.pz-timer{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}',
+    '.pz-counter-controls{display:flex;align-items:center;gap:10px}',
+    '.pz-counter output,.pz-timer output{font-size:24px;font-variant-numeric:tabular-nums;min-width:3ch;text-align:center}',
+    '.pz-timer output{font-family:"Cascadia Code",Consolas,monospace;font-size:22px}',
+    '.pz-progress{display:flex;flex-direction:column;gap:8px}',
+    '.pz-progress .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}',
+    '.pz-progress i{display:block;height:100%;background:var(--accent);border-radius:99px}',
+    '.pz-progress em{font-style:normal;font-size:13px;color:var(--muted)}',
+    '.pz-quiz{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}',
+    '.pz-quiz label{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer}',
+    '.pz-quiz input{accent-color:var(--accent)}',
+    '.pz-quiz-result{margin:0;min-height:1.3em;font-size:14px}',
+    '.pz-quiz-result.hit{color:#1e7a52}',
+    '.pz-quiz-result.miss{color:#b0472f}',
+    '.pz-tasks{display:flex;flex-direction:column;gap:8px}',
+    '.pz-tasks label{display:flex;gap:10px;align-items:flex-start;font-size:16px;cursor:pointer}',
+    '.pz-tasks input{margin-top:4px;accent-color:var(--accent)}',
+    '.pz-tasks input:checked + span{text-decoration:line-through;color:var(--muted)}',
+    '.pz-figure{margin:0}',
+    '.pz-figure img{display:block;width:100%;border-radius:14px;border:1px solid var(--line)}',
+    '.pz-figure figcaption{margin-top:8px;font-size:13px;color:var(--muted)}',
+    '.pz-img-empty{display:grid;place-items:center;min-height:200px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(128,140,140,.12) 12px 13px)}',
+    ':focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+    '@media (max-width:520px){.app{padding:32px 16px 64px}.pz-counter,.pz-timer{flex-direction:column;align-items:flex-start}}'
+  ].join("\n");
+}
+
+function pieceHtml(piece){
+  var type = TYPES[piece.type];
+  return type ? type.html(piece) : "";
+}
+
+function buildAppBody(project){
+  var body = project.pieces.map(pieceHtml).filter(Boolean).join("\n");
+  return '<main class="app">' +
+    (body || '<p class="pz-text">Приложение пока пустое — добавьте блоки в конструкторе.</p>') +
+    "</main>";
+}
+
+function buildAppHtml(project){
+  return [
+    "<!DOCTYPE html>",
+    '<html lang="ru">',
+    "<head>",
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>" + esc(project.name) + "</title>",
+    "<style>",
+    appStyles(project.theme, project.accent),
+    "</style>",
+    "</head>",
+    "<body>",
+    buildAppBody(project),
+    "<script>",
+    "var APP_ROOT = document;",
+    appRuntime.toString(),
+    "appRuntime();",
+    "<" + "/script>",
+    "</body>",
+    "</html>"
+  ].join("\n");
+}
+
+function buildHyd(project){
+  var html = buildAppHtml(project);
+  var encoded = b64utf8(html);
+  var safeName = String(project.name || "Приложение").replace(/[\r\n]+/g, " ").trim();
+  return [
+    "# Приложение «" + safeName + "», собранное в Hyrdon Конструктор",
+    "# Запуск: python run.py app.hyd",
+    'const PAGE = base64_decode("' + encoded + '")',
+    'write_file("app.html", PAGE)',
+    'print("Готово: app.html")',
+    'print(fmt("Размер: {} символов", len(PAGE)))',
+    ""
+  ].join("\n");
+}
+
+/* ------------------------------------------------------------------ */
+/* Состояние                                                          */
+/* ------------------------------------------------------------------ */
+
+var TEMPLATES = {
+  landing: function(){
+    return {
+      name: "Моё приложение",
+      theme: "light",
+      accent: ACCENT_DEFAULT,
+      pieces: [
+        makePiece("heading", { text: "Соберите своё приложение", level: "1" }),
+        makePiece("text", { content: "Этот экран собран из блоков. Перетащите новую деталь из левой колонки или измените свойства выбранной — предпросмотр обновится сразу." }),
+        makePiece("card", { title: "Как это работает", text: "Добавляйте блоки, меняйте текст и порядок перетаскиванием. Когда всё готово, скачайте HTML-приложение или код Hyrdon." }),
+        makePiece("counter", { label: "Собрано блоков", start: 4, step: 1 }),
+        makePiece("button", { label: "Сказать привет", action: "alert", message: "Привет! Это приложение собрано в Hyrdon Конструктор." }),
+        makePiece("divider"),
+        makePiece("text", { content: "Подсказка: кнопка «Скачать .hyd» создаёт программу на Hyrdon, которая печатает это приложение в файл app.html." })
+      ]
+    };
+  },
+  quiz: function(){
+    return {
+      name: "Мини-викторина",
+      theme: "mint",
+      accent: "#0f766e",
+      pieces: [
+        makePiece("heading", { text: "Проверьте себя", level: "1" }),
+        makePiece("text", { content: "Три коротких вопроса. Выберите ответ и нажмите «Проверить»." }),
+        makePiece("quiz", { question: "Сколько будет 2 + 2 * 2?", options: ["4", "6", "8"], correct: 2 }),
+        makePiece("quiz", { question: "Какой язык мы собираем?", options: ["Python", "Hyrdon", "JavaScript"], correct: 2 }),
+        makePiece("quiz", { question: "Что делает блок «Счётчик»?", options: ["Считает нажатия", "Печатает текст", "Меняет тему"], correct: 1 }),
+        makePiece("progress", { label: "Пройдено", value: 0 })
+      ]
+    };
+  },
+  notes: function(){
+    return {
+      name: "Мои заметки",
+      theme: "dark",
+      accent: "#e0a458",
+      pieces: [
+        makePiece("heading", { text: "Заметки на сегодня", level: "1" }),
+        makePiece("tasks", { title: "Сделать", items: ["Собрать экран", "Проверить предпросмотр", "Скачать HTML"] }),
+        makePiece("list", { title: "Идеи", items: ["Добавить таймер", "Сделать викторину"], addable: true }),
+        makePiece("input", { label: "Новая заметка", placeholder: "Что записать?", type: "text" }),
+        makePiece("button", { label: "Открыть Hyrdon", action: "link", href: "https://example.com" })
+      ]
+    };
+  }
+};
+
+var state = null;
+var selectedId = null;
+var saveTimer = null;
+var previewTimer = null;
+
+function normalizeProject(data){
+  if (!data || !Array.isArray(data.pieces)) throw new Error("bad-project");
+  var pieces = [];
+  data.pieces.forEach(function(raw){
+    if (!raw || !TYPES[raw.type]) return;
+    var piece = { id: raw.id || uid(), type: raw.type };
+    var defaults = deepClone(TYPES[raw.type].defaults);
+    Object.keys(defaults).forEach(function(key){ piece[key] = defaults[key]; });
+    Object.keys(raw).forEach(function(key){ piece[key] = deepClone(raw[key]); });
+    pieces.push(piece);
+  });
+  return {
+    name: typeof data.name === "string" && data.name.trim() ? data.name.slice(0, 60) : "Моё приложение",
+    theme: THEMES[data.theme] ? data.theme : "light",
+    accent: /^#[0-9a-fA-F]{6}$/.test(String(data.accent)) ? data.accent : ACCENT_DEFAULT,
+    pieces: pieces
+  };
+}
+
+function loadLocal(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return normalizeProject(JSON.parse(raw));
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveSoon(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      statusEl.textContent = "Черновик сохранён в браузере";
+    } catch (error) {
+      statusEl.textContent = "Сохранение недоступно — скачайте проект";
+    }
+  }, 400);
+}
+
+/* ------------------------------------------------------------------ */
+/* Элементы                                                           */
+/* ------------------------------------------------------------------ */
+
+var canvas = document.getElementById("canvas");
+var emptyEl = document.getElementById("empty");
+var paletteEl = document.getElementById("palette");
+var propsEl = document.getElementById("props");
+var previewEl = document.getElementById("preview");
+var shadowRoot = previewEl.attachShadow ? previewEl.attachShadow({ mode: "open" }) : null;
+var previewShell = document.getElementById("preview-shell");
+var countEl = document.getElementById("count");
+var countLabel = document.getElementById("count-label");
+var statusEl = document.getElementById("status");
+var toastEl = document.getElementById("toast");
+var nameEl = document.getElementById("project-name");
+var themeEl = document.getElementById("theme");
+var accentEl = document.getElementById("accent");
+var templatesEl = document.getElementById("templates");
+var clearBtn = document.getElementById("btn-clear");
+var toastTimer = null;
+
+function toast(message){
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+}
+
+/* ------------------------------------------------------------------ */
+/* Отрисовка конструктора                                             */
+/* ------------------------------------------------------------------ */
+
+function renderPalette(){
+  paletteEl.textContent = "";
+  var groups = {};
+  Object.keys(TYPES).forEach(function(type){
+    var group = TYPES[type].group;
+    if (!groups[group]) groups[group] = [];
+    groups[group].push(type);
+  });
+  Object.keys(groups).forEach(function(groupName){
+    var group = document.createElement("div");
+    group.className = "group";
+    var title = document.createElement("h3");
+    title.textContent = groupName;
+    group.appendChild(title);
+    groups[groupName].forEach(function(type){
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "palette-item";
+      item.draggable = true;
+      item.dataset.type = type;
+      item.innerHTML = '<span class="badge">' + esc(TYPES[type].badge) + '</span><span class="name">' +
+        esc(TYPES[type].name) + "</span>";
+      item.addEventListener("dragstart", function(event){
+        event.dataTransfer.setData("text/plain", JSON.stringify({ kind: "new", type: type }));
+        event.dataTransfer.effectAllowed = "copy";
+      });
+      item.addEventListener("click", function(){ insertPiece(type, state.pieces.length); });
+      group.appendChild(item);
+    });
+    paletteEl.appendChild(group);
+  });
+}
+
+function dropZone(index){
+  var zone = document.createElement("div");
+  zone.className = "dropzone";
+  zone.dataset.index = String(index);
+  zone.addEventListener("dragover", function(event){
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    zone.classList.add("hot");
+  });
+  zone.addEventListener("dragleave", function(){ zone.classList.remove("hot"); });
+  zone.addEventListener("drop", function(event){
+    event.preventDefault();
+    zone.classList.remove("hot");
+    handleDrop(event, index);
+  });
+  return zone;
+}
+
+function handleDrop(event, index){
+  var payload;
+  try {
+    payload = JSON.parse(event.dataTransfer.getData("text/plain"));
+  } catch (error) {
+    return;
+  }
+  if (!payload) return;
+  if (payload.kind === "new" && TYPES[payload.type]) {
+    insertPiece(payload.type, index);
+    return;
+  }
+  if (payload.kind === "move") {
+    var from = state.pieces.findIndex(function(piece){ return piece.id === payload.id; });
+    if (from < 0) return;
+    var moved = state.pieces.splice(from, 1)[0];
+    var target = from < index ? index - 1 : index;
+    state.pieces.splice(target, 0, moved);
+    selectedId = moved.id;
+    render();
+  }
+}
+
+function insertPiece(type, index){
+  var piece = makePiece(type);
+  state.pieces.splice(index, 0, piece);
+  selectedId = piece.id;
+  render();
+  toast("Блок «" + TYPES[type].name + "» добавлен");
+}
+
+function pieceSummary(piece){
+  var type = TYPES[piece.type];
+  if (!type) return "";
+  try {
+    var text = type.summary ? type.summary(piece) : type.name;
+    return String(text || type.name);
+  } catch (error) {
+    return type.name;
+  }
+}
+
+function pieceCard(piece){
+  var type = TYPES[piece.type];
+  var card = document.createElement("article");
+  card.className = "piece" + (piece.id === selectedId ? " selected" : "");
+  card.draggable = true;
+  card.dataset.id = piece.id;
+  card.innerHTML = '<span class="grip" aria-hidden="true">⠿</span>' +
+    '<span class="badge">' + esc(type.badge) + "</span>" +
+    '<span class="piece-text"><strong>' + esc(type.name) + "</strong><span>" +
+    esc(pieceSummary(piece)) + "</span></span>" +
+    '<span class="piece-tools">' +
+    '<button type="button" data-tool="up" aria-label="Переместить выше" title="Выше">↑</button>' +
+    '<button type="button" data-tool="down" aria-label="Переместить ниже" title="Ниже">↓</button>' +
+    '<button type="button" data-tool="dup" aria-label="Дублировать" title="Дублировать">⧉</button>' +
+    '<button type="button" data-tool="del" aria-label="Удалить" title="Удалить">✕</button>' +
+    "</span>";
+  card.addEventListener("click", function(event){
+    var tool = event.target.closest("[data-tool]");
+    if (tool) {
+      event.stopPropagation();
+      handleTool(tool.dataset.tool, piece.id);
+      return;
+    }
+    selectPiece(piece.id);
+  });
+  card.addEventListener("dragstart", function(event){
+    event.dataTransfer.setData("text/plain", JSON.stringify({ kind: "move", id: piece.id }));
+    event.dataTransfer.effectAllowed = "move";
+  });
+  return card;
+}
+
+function handleTool(tool, id){
+  var index = state.pieces.findIndex(function(piece){ return piece.id === id; });
+  if (index < 0) return;
+  if (tool === "up" && index > 0) {
+    var previous = state.pieces[index - 1];
+    state.pieces[index - 1] = state.pieces[index];
+    state.pieces[index] = previous;
+  } else if (tool === "down" && index < state.pieces.length - 1) {
+    var next = state.pieces[index + 1];
+    state.pieces[index + 1] = state.pieces[index];
+    state.pieces[index] = next;
+  } else if (tool === "dup") {
+    var copy = deepClone(state.pieces[index]);
+    copy.id = uid();
+    state.pieces.splice(index + 1, 0, copy);
+    selectedId = copy.id;
+  } else if (tool === "del") {
+    state.pieces.splice(index, 1);
+    if (selectedId === id) selectedId = null;
+    toast("Блок удалён");
+  }
+  render();
+}
+
+function renderCanvas(){
+  canvas.textContent = "";
+  state.pieces.forEach(function(piece, index){
+    canvas.appendChild(dropZone(index));
+    canvas.appendChild(pieceCard(piece));
+  });
+  canvas.appendChild(dropZone(state.pieces.length));
+  emptyEl.hidden = state.pieces.length > 0;
+  if (!state.pieces.length) canvas.appendChild(emptyEl);
+  var label = "Блоков: " + state.pieces.length;
+  countEl.textContent = label;
+  countLabel.textContent = label;
+}
+
+function selectPiece(id){
+  selectedId = id;
+  renderCanvas();
+  renderProps();
+}
+
+function makeField(piece, field){
+  var wrap = document.createElement("label");
+  wrap.className = "field";
+  var caption = document.createElement("span");
+  caption.className = "field-label";
+  caption.textContent = field.label;
+  wrap.appendChild(caption);
+
+  var input;
+  if (field.kind === "area" || field.kind === "lines") {
+    input = document.createElement("textarea");
+    input.rows = field.kind === "lines" ? 4 : 3;
+    if (field.kind === "lines") input.placeholder = "Каждый пункт с новой строки";
+  } else if (field.kind === "select") {
+    input = document.createElement("select");
+    field.options.forEach(function(option){
+      var node = document.createElement("option");
+      node.value = option[0];
+      node.textContent = option[1];
+      input.appendChild(node);
+    });
+  } else if (field.kind === "bool") {
+    input = document.createElement("input");
+    input.type = "checkbox";
+  } else if (field.kind === "num") {
+    input = document.createElement("input");
+    input.type = "number";
+    input.step = "any";
+  } else {
+    input = document.createElement("input");
+    input.type = "text";
+  }
+
+  if (field.kind === "lines") {
+    input.value = (piece[field.key] || []).join("\n");
+  } else if (field.kind === "bool") {
+    input.checked = Boolean(piece[field.key]);
+  } else {
+    input.value = piece[field.key] == null ? "" : String(piece[field.key]);
+  }
+
+  input.addEventListener("input", function(){
+    if (field.kind === "lines") {
+      piece[field.key] = input.value.split("\n").map(function(line){ return line.trim(); }).filter(Boolean);
+    } else if (field.kind === "num") {
+      piece[field.key] = input.value === "" ? 0 : Number(input.value);
+    } else if (field.kind === "bool") {
+      piece[field.key] = input.checked;
+    } else {
+      piece[field.key] = input.value;
+    }
+    if (field.kind === "select") renderProps();
+    renderCanvas();
+    schedulePreview();
+    saveSoon();
+  });
+
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function renderProps(){
+  propsEl.textContent = "";
+  var piece = state.pieces.filter(function(item){ return item.id === selectedId; })[0];
+  if (!piece) {
+    var hint = document.createElement("div");
+    hint.className = "props-hint";
+    hint.innerHTML = "<strong>Как собрать приложение</strong>" +
+      "<ol><li>Перетащите блок из левой колонки на поле.</li>" +
+      "<li>Выберите блок — здесь появятся его настройки.</li>" +
+      "<li>Меняйте порядок перетаскиванием, смотрите результат в предпросмотре.</li></ol>" +
+      "<p>Экспорт: HTML-приложение или программа на Hyrdon.</p>";
+    propsEl.appendChild(hint);
+    return;
+  }
+  var type = TYPES[piece.type];
+  var head = document.createElement("div");
+  head.className = "props-head";
+  head.innerHTML = '<span class="badge">' + esc(type.badge) + "</span><div><strong>" +
+    esc(type.name) + "</strong><small>" + esc(type.group) + "</small></div>";
+  propsEl.appendChild(head);
+
+  var fields = type.fields.filter(function(field){ return !field.when || field.when(piece); });
+  if (!fields.length) {
+    var note = document.createElement("p");
+    note.className = "props-empty";
+    note.textContent = "У этого блока нет настроек.";
+    propsEl.appendChild(note);
+  }
+  fields.forEach(function(field){ propsEl.appendChild(makeField(piece, field)); });
+
+  var actions = document.createElement("div");
+  actions.className = "props-actions";
+  var duplicate = document.createElement("button");
+  duplicate.type = "button";
+  duplicate.className = "btn";
+  duplicate.textContent = "Дублировать";
+  duplicate.addEventListener("click", function(){ handleTool("dup", piece.id); });
+  var remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn ghost";
+  remove.textContent = "Удалить";
+  remove.addEventListener("click", function(){ handleTool("del", piece.id); });
+  actions.appendChild(duplicate);
+  actions.appendChild(remove);
+  propsEl.appendChild(actions);
+}
+
+function refreshPreview(){
+  var markup = "<style>" + appStyles(state.theme, state.accent) + "</style>" +
+    "<style>.app h1{font-size:30px}.app h2{font-size:24px}</style>" + buildAppBody(state);
+  if (shadowRoot) {
+    shadowRoot.innerHTML = markup;
+    APP_ROOT = shadowRoot;
+    appRuntime();
+    APP_ROOT = null;
+  } else {
+    previewEl.innerHTML = markup;
+  }
+  previewEl.style.background = (THEMES[state.theme] || THEMES.light).bg;
+}
+
+function schedulePreview(){
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(refreshPreview, 130);
+}
+
+function render(){
+  renderCanvas();
+  renderProps();
+  refreshPreview();
+  document.title = state.name + " — Hyrdon Конструктор";
+  saveSoon();
+}
+
+function syncControls(){
+  nameEl.value = state.name;
+  themeEl.value = state.theme;
+  accentEl.value = state.accent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Экспорт и импорт                                                   */
+/* ------------------------------------------------------------------ */
+
+document.getElementById("btn-html").addEventListener("click", function(){
+  download(slug(state.name) + ".html", buildAppHtml(state), "text/html;charset=utf-8");
+  toast("Скачивается HTML-приложение");
+});
+
+document.getElementById("btn-hyd").addEventListener("click", function(){
+  download(slug(state.name) + ".hyd", buildHyd(state), "text/plain;charset=utf-8");
+  toast("Скачивается программа на Hyrdon");
+});
+
+document.getElementById("btn-project").addEventListener("click", function(){
+  var project = { version: 1, name: state.name, theme: state.theme, accent: state.accent, pieces: state.pieces };
+  download(slug(state.name) + ".json", JSON.stringify(project, null, 2), "application/json;charset=utf-8");
+  toast("Проект сохранён в JSON");
+});
+
+document.getElementById("import-file").addEventListener("change", function(event){
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      state = normalizeProject(JSON.parse(String(reader.result)));
+      selectedId = null;
+      syncControls();
+      render();
+      toast("Проект загружен");
+    } catch (error) {
+      toast("Не удалось прочитать проект");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+});
+
+nameEl.addEventListener("input", function(){
+  state.name = nameEl.value.slice(0, 60) || "Моё приложение";
+  document.title = state.name + " — Hyrdon Конструктор";
+  saveSoon();
+});
+
+themeEl.addEventListener("change", function(){
+  state.theme = themeEl.value;
+  refreshPreview();
+  saveSoon();
+});
+
+accentEl.addEventListener("input", function(){
+  state.accent = accentEl.value;
+  refreshPreview();
+  saveSoon();
+});
+
+templatesEl.addEventListener("change", function(){
+  var key = templatesEl.value;
+  templatesEl.value = "";
+  if (!key || !TEMPLATES[key]) return;
+  if (state.pieces.length && !confirm("Шаблон заменит текущую сборку. Продолжить?")) return;
+  state = TEMPLATES[key]();
+  selectedId = null;
+  syncControls();
+  render();
+  toast("Шаблон загружен");
+});
+
+var clearArmedAt = 0;
+var clearTimer = null;
+clearBtn.addEventListener("click", function(){
+  var now = Date.now();
+  if (now - clearArmedAt > 4000) {
+    clearArmedAt = now;
+    clearBtn.textContent = "Точно очистить?";
+    clearBtn.classList.add("danger");
+    clearTimeout(clearTimer);
+    clearTimer = setTimeout(function(){
+      clearBtn.textContent = "Очистить";
+      clearBtn.classList.remove("danger");
+    }, 4100);
+    return;
+  }
+  clearTimeout(clearTimer);
+  clearArmedAt = 0;
+  clearBtn.textContent = "Очистить";
+  clearBtn.classList.remove("danger");
+  state.pieces = [];
+  selectedId = null;
+  render();
+  toast("Поле очищено");
+});
+
+document.getElementById("btn-open").addEventListener("click", function(){
+  try {
+    var url = URL.createObjectURL(new Blob([buildAppHtml(state)], { type: "text/html" }));
+    var opened = window.open(url, "_blank", "noopener");
+    if (!opened) toast("Браузер заблокировал окно — скачайте HTML");
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  } catch (error) {
+    toast("Не удалось открыть предпросмотр");
+  }
+});
+
+Array.prototype.forEach.call(document.querySelectorAll("#seg button"), function(button){
+  button.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#seg button"), function(other){
+      other.classList.toggle("on", other === button);
+    });
+    previewShell.classList.toggle("phone", button.dataset.width === "phone");
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Запуск                                                             */
+/* ------------------------------------------------------------------ */
+
+renderPalette();
+
+var forceEmpty = /(?:^|[?&])empty=1(?:&|$)/.test(window.location.search);
+state = forceEmpty ? { name: "Моё приложение", theme: "light", accent: ACCENT_DEFAULT, pieces: [] } : loadLocal();
+if (!state) state = TEMPLATES.landing();
+
+syncControls();
+render();
+statusEl.textContent = "Готово";
+
+window.HyrdonPuzzle = {
+  buildAppHtml: function(){ return buildAppHtml(state); },
+  buildHyd: function(){ return buildHyd(state); },
+  getState: function(){ return deepClone(state); }
+};
+})();
+</script>
+</body>
+</html>

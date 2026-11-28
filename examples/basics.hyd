@@ -1,0 +1,79 @@
+# basics.hyd — переменные, условия, циклы, функции, исключения
+
+let x = 10
+const LIMIT = 5
+
+if x > LIMIT {
+  print("x больше предела")
+} elif x == LIMIT {
+  print("x равен пределу")
+} else {
+  print("x меньше предела")
+}
+
+let total = 0
+let i = 1
+while i <= 5 {
+  total += i
+  i += 1
+}
+print("сумма 1..5:", total)
+
+for n in range(1, 6) {
+  write(fmt("{} ", n))
+}
+print()
+
+let squares = []
+for n in range(1, 6) {
+  push(squares, n * n)
+}
+print("квадраты:", squares)
+
+let person = {"name": "Ада", "age": 36, "skills": ["математика", "программирование"]}
+print(person.name, "—", person["age"], "лет")
+person.age += 1
+print("после дня рождения:", person.age)
+print("навыки:", join(person.skills, ", "))
+
+fn greet(name, greeting = "Привет") {
+  return fmt("{}, {}!", greeting, name)
+}
+print(greet("Мир"))
+print(greet("Мир", "Здравствуй"))
+
+fn make_counter() {
+  let count = 0
+  return fn() {
+    count += 1
+    return count
+  }
+}
+let counter = make_counter()
+counter()
+counter()
+print("счётчик:", counter())
+
+fn safe_divide(a, b) {
+  if b == 0 {
+    throw "деление на ноль"
+  }
+  return a / b
+}
+
+try {
+  print("10 / 2 =", safe_divide(10, 2))
+  print(safe_divide(1, 0))
+} catch e {
+  print("перехвачено:", e)
+} finally {
+  print("блок finally выполнен")
+}
+
+let mark = 4
+let verdict = mark >= 4 ? "зачёт" : "незачёт"
+print("вердикт:", verdict)
+
+print("биты:", 6 & 3, 6 | 3, 6 ^ 3, 1 << 4)
+print("степень:", 2 ** 10, "| остаток:", 17 % 5, "| целочисленно:", 17 // 5)
+print("сравнения:", 1 == 1.0, "| in:", "ядро" in "ядерный", "| not in:", 7 not in [1, 2, 3])

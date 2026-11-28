@@ -1,0 +1,53 @@
+# functional.hyd — функции высшего порядка и работа со списками
+
+let numbers = range(1, 11)
+
+let doubled = map(numbers, fn(n) { return n * 2 })
+print("удвоенные:", doubled)
+
+let evens = filter(numbers, fn(n) { return n % 2 == 0 })
+print("чётные:", evens)
+
+let total = reduce(numbers, fn(acc, n) { return acc + n }, 0)
+print("сумма:", total)
+
+let words_list = ["груша", "яблоко", "банан", "абрикос"]
+let by_length = sort_by(words_list, fn(w) { return len(w) })
+print("по длине:", by_length)
+
+let groups = group_by(numbers, fn(n) { return n % 3 })
+print("группы по остатку:", groups)
+
+let pipeline = pipe(
+  fn(xs) { return filter(xs, fn(n) { return n % 2 == 1 }) },
+  fn(xs) { return map(xs, fn(n) { return n * n }) },
+  sum
+)
+print("сумма квадратов нечётных 1..10:", pipeline(numbers))
+
+let wrap = compose(fn(s) { return "[" + s + "]" }, str)
+print("compose:", wrap(42))
+
+let inc = partial(fn(a, b) { return a + b }, 1)
+print("partial:", inc(41))
+
+let factorial = memoize(fn(n) {
+  if n < 2 { return 1 }
+  return n * factorial(n - 1)
+})
+print("10! =", factorial(10))
+print("12! =", factorial(12))
+
+let matrix = [[1, 2, 3], [4, 5, 6]]
+print("транспонирование:", transpose(matrix))
+print("пары:", zip([1, 2, 3], ["a", "b", "c"]))
+print("уникальные:", unique([1, 2, 2, 3, 1, 4]))
+print("куски:", chunk(range(10), 3))
+print("сдвиг:", rotate([1, 2, 3, 4, 5], 2))
+print("индекс максимума:", find_index(numbers, fn(n) { return n == 10 }))
+print("есть ли больше 8:", any(numbers, fn(n) { return n > 8 }))
+print("все чётные?", all([2, 4, 6], fn(n) { return n % 2 == 0 }))
+print("разбиение:", partition(numbers, fn(n) { return n < 5 }))
+print("первые 3:", take(numbers, 3), "| без первых 8:", drop(numbers, 8))
+print("каждые два:", zip(numbers, tail(numbers)))
+print("сочетания:", combinations([1, 2, 3, 4], 2))

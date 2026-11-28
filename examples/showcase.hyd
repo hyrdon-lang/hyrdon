@@ -1,0 +1,58 @@
+# showcase.hyd — витрина стандартной библиотеки
+
+let sales = [
+  {"товар": "клавиатура", "цена": 4500, "количество": 3},
+  {"товар": "мышь", "цена": 1800, "количество": 7},
+  {"товар": "монитор", "цена": 24000, "количество": 2},
+  {"товар": "наушники", "цена": 6200, "количество": 5}
+]
+
+for row in sales {
+  row.сумма = row.цена * row.количество
+}
+
+print_table(sales)
+
+let total = reduce(map(sales, fn(r) { return r.сумма }), fn(a, b) { return a + b }, 0)
+print("Итого:", format_number(total, 0, " "), "руб.")
+
+let by_price = sort_by(sales, fn(r) { return r.цена }, true)
+print("Самый дорогой:", head(by_price).товар)
+
+let report = {
+  "позиций": len(sales),
+  "выручка": total,
+  "средний чек": round(total / len(sales), 2),
+  "самый дорогой": head(by_price).товар
+}
+print("JSON:")
+print(json_stringify(report, 2))
+
+let email = "Ivan.Petrov@example.ru"
+print("почта корректна:", re_match("[\\w.]+@[\\w.]+\\.[a-z]{2,}", email))
+let found = re_find_all("[0-9]+", "заказ 12, позиция 345, склад 7")
+print("числа из текста:", map(found, fn(s) { return to_int(s) }))
+
+print("π:", round(PI, 6), "| e:", round(E, 6))
+print("sqrt(2):", round(sqrt(2), 6))
+print("НОД(84, 36):", gcd(84, 36), "| НОК:", lcm(84, 36))
+print("10! =", factorial(10))
+print("простое 97?", is_prime(97), "| 91?", is_prime(91))
+print("hex 255:", hex(255), "| bin 10:", bin(10))
+print("base64:", base64_encode("Hyrdon"))
+print("md5:", substr(md5("hyrdon"), 0, 16), "...")
+print("дата:", date_str(), "| время:", time_str())
+
+let numbers = [12, 4, 19, 7, 23, 4, 15]
+print("среднее:", round(mean(numbers), 2))
+print("медиана:", median(numbers), "| мода:", mode(numbers))
+print("отклонение:", round(stddev(numbers), 2))
+
+let start = now()
+let primes = filter(range(2, 100), is_prime)
+print("простых чисел до 100:", len(primes))
+print("время расчёта:", round(now() - start, 5), "с")
+
+let cache = {}
+set(cache, "ответ", 42)
+print("из словаря:", get(cache, "ответ"), "| нет ключа:", get(cache, "нет", "по умолчанию"))

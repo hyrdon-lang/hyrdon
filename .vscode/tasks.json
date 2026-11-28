@@ -1,0 +1,165 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Собрать HTML из открытого проекта",
+      "detail": "Из файла проекта в соседний .html рядом с ним",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/puzzle/cli.py",
+        "build",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.html"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Собрать HTML с картинками внутри",
+      "detail": "Скачивает картинки по ссылкам и встраивает в один файл",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/puzzle/cli.py",
+        "build",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.html",
+        "--fetch-images"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Собрать приложение Hyrdon (.hyd)",
+      "detail": "Файл, который запускается через run.py",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/puzzle/cli.py",
+        "hyrdon",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.hyd"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Проверить открытый проект",
+      "detail": "Находит ошибки в блоках и полях",
+      "type": "shell",
+      "command": "python",
+      "args": ["${workspaceFolder}/puzzle/cli.py", "validate", "${file}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Собирать при каждой правке (наблюдение)",
+      "detail": "Оставьте запущенным: файл пересоберётся после сохранения",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/puzzle/cli.py",
+        "watch",
+        "${file}",
+        "-o",
+        "${fileDirname}/${fileBasenameNoExtension}.html"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Новый проект из шаблона",
+      "detail": "Создаёт файл проекта в папке открытой папки",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/puzzle/cli.py",
+        "new",
+        "${input:template}",
+        "-o",
+        "${workspaceFolder}/${input:projectFile}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Скачать файл по ссылке",
+      "detail": "Сохраняет картинку или другой файл рядом с открытым файлом",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/puzzle/cli.py",
+        "fetch",
+        "${input:downloadUrl}",
+        "-o",
+        "${input:downloadName}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Открыть конструктор окон",
+      "detail": "Настольное окно: блоки, предпросмотр, сохранение",
+      "type": "shell",
+      "command": "python",
+      "args": ["${workspaceFolder}/puzzle/app.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
+      "label": "Все тесты",
+      "detail": "Язык Hyrdon и конструктор приложений",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "unittest", "discover", "-s", "tests"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "clear": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "template",
+      "type": "pickString",
+      "description": "Какой шаблон взять",
+      "options": [
+        { "label": "landing — страница о чём-то", "value": "landing" },
+        { "label": "quiz — мини-викторина", "value": "quiz" },
+        { "label": "notes — заметки и чек-лист", "value": "notes" }
+      ],
+      "default": "landing"
+    },
+    {
+      "id": "projectFile",
+      "type": "promptString",
+      "description": "Имя файла проекта",
+      "default": "project.json"
+    },
+    {
+      "id": "downloadUrl",
+      "type": "promptString",
+      "description": "Ссылка на файл (http:// или https://)"
+    },
+    {
+      "id": "downloadName",
+      "type": "promptString",
+      "description": "Куда сохранить (имя файла)",
+      "default": "download.bin"
+    }
+  ]
+}

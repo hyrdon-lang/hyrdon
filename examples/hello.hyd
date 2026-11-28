@@ -1,0 +1,7 @@
+# hello.hyd — первая программа на Hyrdon
+
+print("Привет, мир!")
+print("Hyrdon умеет считать:", 2 + 2 * 2)
+
+let name = "гость"
+print(fmt("Здравствуйте, {}! Аргументы: {}", name, argv))

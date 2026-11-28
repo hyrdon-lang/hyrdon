@@ -1,0 +1,27 @@
+[package]
+name = "hyrdon-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Hyrdon: быстрая реализация языка на Rust"
+
+[dependencies]
+num-bigint = "0.4"
+num-traits = "0.2"
+indexmap = "2"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+chrono = "0.4"
+md-5 = "0.10"
+sha2 = "0.10"
+sha1 = "0.10"
+base64 = "0.22"
+
+[[bin]]
+name = "hyrdon"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

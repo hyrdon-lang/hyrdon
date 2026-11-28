@@ -1,0 +1,47 @@
+[
+  {
+    "type": "click",
+    "selector": "#btn-clear"
+  },
+  {
+    "type": "click",
+    "selector": "#btn-clear"
+  },
+  {
+    "type": "assert",
+    "selector": "#count",
+    "property": "text",
+    "equals": "Блоков: 0"
+  },
+  {
+    "type": "click",
+    "selector": ".palette-item[data-type='heading']"
+  },
+  {
+    "type": "assert",
+    "selector": "#count",
+    "property": "text",
+    "equals": "Блоков: 1"
+  },
+  {
+    "type": "click",
+    "selector": "#canvas .piece"
+  },
+  {
+    "type": "assert",
+    "selector": ".field input[type='text']",
+    "property": "value",
+    "equals": "Новый заголовок"
+  },
+  {
+    "type": "fill",
+    "selector": ".field input[type='text']",
+    "value": "Проверка сборки"
+  },
+  {
+    "type": "assert",
+    "selector": "#canvas .piece .piece-text span",
+    "property": "text",
+    "equals": "Проверка сборки"
+  }
+]
